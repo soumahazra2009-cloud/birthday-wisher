@@ -29,8 +29,8 @@ if (process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY) {
 // Shotstack API configuration
 const SHOTSTACK_API_KEY = process.env.SHOTSTACK_API_KEY || '';
 const SHOTSTACK_ENV = process.env.SHOTSTACK_ENV || 'stage'; // 'stage' or 'v1'
-const SHOTSTACK_BASE_URL = SHOTSTACK_ENV === 'stage' 
-  ? 'https://api.shotstack.io/stage' 
+const SHOTSTACK_BASE_URL = SHOTSTACK_ENV === 'stage'
+  ? 'https://api.shotstack.io/edit/stage'
   : 'https://api.shotstack.io/edit/v1';
 
 // 1. Health and Configuration Status Endpoint
