@@ -328,7 +328,7 @@ export default function App() {
           <h1 className="gradient-text-magic">Surprise link unavailable</h1>
           <p style={{ color: 'var(--text-muted)' }}>{surpriseError}</p>
           <a href={window.location.pathname} className="btn-primary" style={{ textDecoration: 'none' }}>
-            Visit BirthdayMagic
+            Visit Birthday Wishers
           </a>
         </main>
       </div>

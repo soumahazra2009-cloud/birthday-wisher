@@ -62,7 +62,7 @@ export default function ShareModal({ project, shareUrl, onClose, onOpenSurpriseV
             <Sparkles size={13} /> Your Surprise is Ready!
           </div>
           <h2 style={{ fontSize: '26px', fontWeight: 800, margin: '4px 0 8px' }} className="gradient-text-magic">
-            Share the Birthday Magic ✨
+            Share Your Birthday Wish ✨
           </h2>
           <p style={{ color: 'var(--text-muted)', fontSize: '14px' }}>
             Send this link or QR code to <strong>{project.personName}</strong>. They’ll tap a gift box to reveal the surprise!

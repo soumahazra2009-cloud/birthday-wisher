@@ -240,7 +240,7 @@ export default function VideoCanvasRenderer({ project, autoPlay = true, onComple
         // Trigger automatic download
         const a = document.createElement('a');
         a.href = url;
-        a.download = `BirthdayMagic_${personName.replace(/\s+/g, '_')}.webm`;
+        a.download = `Birthday_Wishers_${personName.replace(/\s+/g, '_')}.webm`;
         a.click();
       };
 
@@ -315,7 +315,7 @@ export default function VideoCanvasRenderer({ project, autoPlay = true, onComple
               <Play size={40} fill="#090514" style={{ marginLeft: '4px' }} />
             </div>
             <span style={{ fontWeight: 800, fontSize: '18px', color: '#fff', textShadow: '0 2px 8px #000' }}>
-              Tap to Play Birthday Magic ✨
+              Tap to Play Your Birthday Wish ✨
             </span>
           </div>
         )}

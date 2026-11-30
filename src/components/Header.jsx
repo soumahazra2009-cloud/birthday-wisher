@@ -33,7 +33,7 @@ export default function Header({ currentView, onGoHome, onGoCreate, onGoDemo, on
         </div>
         <div>
           <div style={{ fontSize: '22px', fontWeight: 800, margin: 0, letterSpacing: '-0.5px' }} className="magic-text">
-            BirthdayMagic ✨
+            Birthday Wishers ✨
           </div>
           <div style={{ margin: 0, fontSize: '11px', color: 'var(--text-muted)' }}>
             Interactive Digital Birthday Surprises

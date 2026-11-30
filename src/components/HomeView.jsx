@@ -326,7 +326,7 @@ export default function HomeView({ onStartCreate, onOpenDemo, onSelectThemeDemo 
             color: '#fff',
             margin: 0,
           }}>
-            How BirthdayMagic Works in 3 Steps
+            How to Use Birthday Wishers in 3 Steps
           </h2>
         </div>
 
