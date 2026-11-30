@@ -297,7 +297,10 @@ export default function App() {
   const shareProject = activeSurpriseProject || createdProject;
   const shareParams = new URLSearchParams();
   if (shareProject) {
-    shareParams.set('surprise', shareProject.id);
+    shareParams.set('gift', shareProject.id);
+    if (shareProject.senderName) {
+      shareParams.set('from', shareProject.senderName);
+    }
   }
   const shareUrl = shareProject
     ? `${window.location.origin}${window.location.pathname}?${shareParams.toString()}`
