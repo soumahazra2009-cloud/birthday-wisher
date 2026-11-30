@@ -75,7 +75,13 @@ function BirthdayCake({ candlesBlown, age, cakeCut = false }) {
   );
 }
 
-export default function SurpriseView({ project, onExit, onOpenShare, isPreparingShare = false }) {
+export default function SurpriseView({
+  project,
+  onExit,
+  onOpenShare,
+  isPreparingShare = false,
+  isRecipientView = false,
+}) {
   // Sequence steps: 'gift' -> 'candle' -> 'cake' -> 'story'
   const [currentStep, setCurrentStep] = useState('gift');
   const [candleBlown, setCandleBlown] = useState(false);
@@ -230,7 +236,7 @@ export default function SurpriseView({ project, onExit, onOpenShare, isPreparing
   const ThemeIcon = currentTheme.icon;
 
   return (
-    <div className={`pv-root theme-${template}${currentStep === 'story' ? ' pv-story-open' : ''}`}>
+    <div className={`pv-root${isRecipientView ? ' pv-recipient-view' : ''} theme-${template}${currentStep === 'story' ? ' pv-story-open' : ''}`}>
       {/* 1. Starfield Background */}
       <div className="starfield">
         {stars.map((s) => (
@@ -347,15 +353,19 @@ export default function SurpriseView({ project, onExit, onOpenShare, isPreparing
       {/* 4. Top Chrome Bar */}
       <div className="pv-chrome">
         <div className="pv-top-bar">
-          <button type="button" onClick={onExit} className="pv-back-btn">
-            <ArrowLeft size={14} /> ← Edit Surprise
-          </button>
+          {!isRecipientView && (
+            <button type="button" onClick={onExit} className="pv-back-btn">
+              <ArrowLeft size={14} /> ← Edit Surprise
+            </button>
+          )}
 
-          <div className="pv-badge">
-            <span className="pv-dot" />
-            <ThemeIcon size={13} color={currentTheme.color} />
-            <span>{currentTheme.text}</span>
-          </div>
+          {!isRecipientView && (
+            <div className="pv-badge">
+              <span className="pv-dot" />
+              <ThemeIcon size={13} color={currentTheme.color} />
+              <span>{currentTheme.text}</span>
+            </div>
+          )}
 
           <div
             onClick={toggleMute}

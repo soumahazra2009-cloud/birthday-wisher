@@ -115,8 +115,10 @@ export default function App() {
     () => new URLSearchParams(window.location.search).has('surprise')
   );
   const [surpriseError, setSurpriseError] = useState('');
+  const [fullscreenNotice, setFullscreenNotice] = useState('');
   const urlParams = new URLSearchParams(window.location.search);
   const giftId = urlParams.get('gift');
+  const isRecipientView = urlParams.has('surprise');
   const giftSenderName = urlParams.get('from') || (giftId ? getProjectLocal(giftId)?.senderName : '');
 
   // Check backend server status on mount
@@ -264,6 +266,46 @@ export default function App() {
     }
   };
 
+  const handleContinueToSurprise = async (surpriseId) => {
+    setIsLoadingSurprise(true);
+    setSurpriseError('');
+    setFullscreenNotice('');
+
+    const rootElement = document.documentElement;
+    if (!document.fullscreenElement) {
+      if (typeof rootElement.requestFullscreen === 'function') {
+        try {
+          rootElement.requestFullscreen().catch(() => {
+            setFullscreenNotice('Your browser blocked full-screen mode; the surprise will still fill the page.');
+          });
+        } catch {
+          setFullscreenNotice('Your browser blocked full-screen mode; the surprise will still fill the page.');
+        }
+      } else {
+        setFullscreenNotice('Full-screen mode is not supported by this browser; the surprise will still fill the page.');
+      }
+    }
+
+    try {
+      const result = await getProjectCloud(surpriseId);
+      if (!result.project || result.project.id !== surpriseId) {
+        throw new Error('This birthday surprise could not be found.');
+      }
+
+      saveProjectLocal(result.project);
+      const surpriseUrl = new URL(window.location.href);
+      surpriseUrl.searchParams.delete('gift');
+      surpriseUrl.searchParams.delete('from');
+      surpriseUrl.searchParams.set('surprise', surpriseId);
+      window.history.replaceState({}, '', surpriseUrl);
+      setActiveSurpriseProject(result.project);
+    } catch (error) {
+      setSurpriseError(error.message || 'This birthday surprise could not be loaded.');
+    } finally {
+      setIsLoadingSurprise(false);
+    }
+  };
+
   const resetAll = () => {
     setFormData({
       personName: '',
@@ -307,7 +349,15 @@ export default function App() {
     : '';
 
   if (giftId) {
-    return <GiftLandingView surpriseId={giftId} senderName={giftSenderName} />;
+    return (
+      <GiftLandingView
+        surpriseId={giftId}
+        senderName={giftSenderName}
+        isLoading={isLoadingSurprise}
+        error={surpriseError}
+        onContinue={handleContinueToSurprise}
+      />
+    );
   }
 
   if (isLoadingSurprise) {
@@ -341,6 +391,7 @@ export default function App() {
       <>
         <SurpriseView
           project={activeSurpriseProject}
+          isRecipientView={isRecipientView}
           isPreparingShare={isPreparingShare}
           onExit={() => {
             setActiveSurpriseProject(null);
@@ -349,7 +400,7 @@ export default function App() {
           onOpenShare={handleOpenShare}
         />
 
-        {(isPreparingShare || shareError) && (
+        {(isPreparingShare || shareError || fullscreenNotice) && (
           <div
             role={shareError ? 'alert' : 'status'}
             style={{
@@ -366,7 +417,7 @@ export default function App() {
               border: '1px solid rgba(255,255,255,0.2)',
             }}
           >
-            {shareError || 'Saving your surprise so the recipient can open it…'}
+            {shareError || fullscreenNotice || 'Saving your surprise so the recipient can open it…'}
           </div>
         )}
 

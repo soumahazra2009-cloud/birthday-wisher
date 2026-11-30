@@ -282,9 +282,19 @@ body {
 .pv-root {
   position: relative;
   min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
   overflow-x: clip;
   display: flex;
   flex-direction: column;
+}
+
+.pv-root.pv-recipient-view {
+  width: 100%;
+}
+
+.pv-root.pv-recipient-view .pv-top-bar {
+  justify-content: flex-end;
 }
 
 .pv-chrome {

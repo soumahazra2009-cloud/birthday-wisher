@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ExternalLink, Sparkles } from 'lucide-react';
 import { soundEffects } from '../services/audioEngine';
 
-export default function GiftLandingView({ surpriseId, senderName }) {
+export default function GiftLandingView({ surpriseId, senderName, isLoading, error, onContinue }) {
   const [isOpening, setIsOpening] = useState(false);
   const [isRevealed, setIsRevealed] = useState(false);
 
@@ -11,9 +11,6 @@ export default function GiftLandingView({ surpriseId, senderName }) {
     const timer = window.setTimeout(() => setIsRevealed(true), 850);
     return () => window.clearTimeout(timer);
   }, [isOpening]);
-
-  const surpriseUrl = new URL(window.location.pathname, window.location.origin);
-  surpriseUrl.searchParams.set('surprise', surpriseId);
 
   const handleOpenGift = () => {
     if (isOpening) return;
@@ -43,9 +40,9 @@ export default function GiftLandingView({ surpriseId, senderName }) {
             : `${senderName || 'Someone'} sent you a gift!`}
         </h1>
         <p style={{ color: 'var(--text-muted)', marginBottom: '28px' }}>
-          {isRevealed
+          {error || (isRevealed
             ? 'Your personalized birthday surprise is ready. Continue to open it!'
-            : 'Tap the gift to unwrap it and reveal what’s inside.'}
+            : 'Tap the gift to unwrap it and reveal what’s inside.')}
         </p>
 
         {!isRevealed ? (
@@ -76,26 +73,27 @@ export default function GiftLandingView({ surpriseId, senderName }) {
             </span>
           </button>
         ) : (
-          <div>
-            <a
-              href={surpriseUrl.href}
-              className="btn-gold"
-              style={{
-                width: '100%',
-                padding: '14px',
-                borderRadius: '12px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '8px',
-                textDecoration: 'none',
-                fontWeight: 800,
-                marginBottom: '4px',
-              }}
-            >
-              <ExternalLink size={17} /> Continue to Your Surprise
-            </a>
-          </div>
+          <button
+            type="button"
+            className="btn-gold"
+            onClick={() => onContinue(surpriseId)}
+            disabled={isLoading}
+            style={{
+              width: '100%',
+              padding: '14px',
+              borderRadius: '12px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              fontWeight: 800,
+              cursor: isLoading ? 'wait' : 'pointer',
+              opacity: isLoading ? 0.75 : 1,
+            }}
+          >
+            <ExternalLink size={17} />
+            {isLoading ? 'Opening Your Surprise…' : error ? 'Try Again' : 'Continue to Your Surprise'}
+          </button>
         )}
       </main>
     </div>
