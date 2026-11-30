@@ -1,0 +1,412 @@
+import React, { useState, useEffect } from 'react';
+import Header from './components/Header';
+import HomeView from './components/HomeView';
+import StepIndicator from './components/StepIndicator';
+import Step1Details from './components/Step1Details';
+import Step2Photos from './components/Step2Photos';
+import Step3TemplateDuration from './components/Step3TemplateDuration';
+import Step4Music from './components/Step4Music';
+import Step5Generate from './components/Step5Generate';
+import SurpriseView from './components/SurpriseView';
+import ShareModal from './components/ShareModal';
+import GiftLandingView from './components/GiftLandingView';
+import { checkBackendStatus } from './services/api';
+import { saveProjectLocal, getProjectLocal, generateProjectId } from './services/storage';
+import { Eye } from 'lucide-react';
+
+const SAMPLE_DEMO_PHOTOS = [
+  {
+    id: 'sample-1',
+    url: 'https://images.unsplash.com/photo-1513151233558-d860c5398176?w=800&auto=format&fit=crop&q=80',
+    caption: "The Day We Couldn't Stop Laughing",
+    storyText: "Some memories are stamped into the heart forever. This was one of those days where my stomach literally hurt from laughing so hard with you.",
+  },
+  {
+    id: 'sample-2',
+    url: 'https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=800&auto=format&fit=crop&q=80',
+    caption: "Proof That You Make Everything Better",
+    storyText: "No matter how ordinary the day started, your chaotic good energy and radiant smile turned it into an unforgettable adventure.",
+  },
+  {
+    id: 'sample-3',
+    url: 'https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=800&auto=format&fit=crop&q=80',
+    caption: "Effortlessly Stunning (As Always)",
+    storyText: "Not to be dramatic, but this photo belongs in a world-class art gallery under the category 'Priceless Masterpieces'.",
+  },
+  {
+    id: 'sample-4',
+    url: 'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?w=800&auto=format&fit=crop&q=80',
+    caption: "The Ultimate Partner in Crime",
+    storyText: "Life is simply 100x more fun, colorful, and thrilling with you by my side. Thanks for being the best kind of trouble.",
+  }
+];
+
+const getBirthYearForAgeOnDate = (age, birthMonth, birthDay) => {
+  const month = new Date(`${birthMonth} 1, 2000`).getMonth();
+  const today = new Date();
+  const birthdayHasPassed =
+    today.getMonth() > month ||
+    (today.getMonth() === month && today.getDate() >= Number(birthDay));
+  return String(today.getFullYear() - age - (birthdayHasPassed ? 0 : 1));
+};
+
+export default function App() {
+  // Navigation View: 'home' | 'create'
+  const [currentView, setCurrentView] = useState('home');
+  const [currentStep, setCurrentStep] = useState(1);
+  const [maxUnlockedStep, setMaxUnlockedStep] = useState(1);
+
+  // Form State
+  const [formData, setFormData] = useState({
+    personName: '',
+    milestone: '',
+    message: '',
+    senderName: '',
+    birthDay: '15',
+    birthMonth: 'August',
+    birthYear: '2000',
+    flirtyLine1: "Are you tired? Because you've been running through my mind and looking effortlessly stunning all year long.",
+    flirtyLine2: "Science confirms: 99% of your photos are a perfect 10/10, and the other 1% broke the camera.",
+    flirtyLine3: "Another year older, but somehow twice as gorgeous as last year. Explain yourself immediately.",
+    flirtyLine4: "My official birthday contract: I promise to steal 50% of your cake, take 200 candid photos of you, and always be your #1 fan.",
+  });
+
+  const [photos, setPhotos] = useState([]);
+  const [template, setTemplate] = useState('cinematic');
+  const [selectedTrack, setSelectedTrack] = useState('birthday-beat');
+  const [sfxEnabled, setSfxEnabled] = useState(true);
+
+  // Project & Surprise State
+  const [createdProject, setCreatedProject] = useState(null);
+  const [activeSurpriseProject, setActiveSurpriseProject] = useState(null);
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [backendStatus, setBackendStatus] = useState(null);
+  const urlParams = new URLSearchParams(window.location.search);
+  const giftId = urlParams.get('gift');
+  const giftSenderName = urlParams.get('from') || (giftId ? getProjectLocal(giftId)?.senderName : '');
+
+  // Check backend server status on mount
+  useEffect(() => {
+    checkBackendStatus().then(status => setBackendStatus(status));
+  }, []);
+
+  // Check for ?surprise=ID in URL query params on load
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const surpriseId = params.get('surprise');
+    if (surpriseId) {
+      const found = getProjectLocal(surpriseId);
+      if (found) {
+        setActiveSurpriseProject(found);
+      } else {
+        // Fallback demo surprise if direct link clicked without local storage
+        setActiveSurpriseProject({
+          id: surpriseId,
+          personName: 'Alex',
+          milestone: '21st Birthday ✨',
+          birthDay: '15',
+          birthMonth: 'August',
+          birthYear: getBirthYearForAgeOnDate(21, 'August', 15),
+          flirtyLine1: "Are you tired? Because you've been running through my mind and looking effortlessly stunning all year long.",
+          flirtyLine2: "Science confirms: 99% of your photos are a perfect 10/10, and the other 1% broke the camera.",
+          flirtyLine3: "Another year older, but somehow twice as gorgeous as last year. Explain yourself immediately.",
+          flirtyLine4: "My official birthday contract: I promise to steal 50% of your cake, take 200 candid photos of you, and always be your #1 fan.",
+          message: 'Happy Birthday! 🎂 May your day be filled with joy, laughter, and magical memories!',
+          senderName: 'Your Best Friend',
+          template: 'cinematic',
+          track: 'birthday-beat',
+          photos: SAMPLE_DEMO_PHOTOS,
+        });
+      }
+    }
+  }, []);
+
+  const updateFormData = (fields) => {
+    setFormData(prev => ({ ...prev, ...fields }));
+  };
+
+  const updatePhotos = (newPhotos) => {
+    setPhotos(newPhotos);
+  };
+
+  const goToStep = (step) => {
+    setCurrentStep(step);
+    if (step > maxUnlockedStep) {
+      setMaxUnlockedStep(step);
+    }
+  };
+
+  const buildCurrentProject = () => {
+    return {
+      id: generateProjectId(),
+      personName: formData.personName || 'Alex',
+      milestone: formData.milestone || '21st Birthday ✨',
+      birthDay: formData.birthDay || '15',
+      birthMonth: formData.birthMonth || 'August',
+      birthYear: formData.birthYear || '2000',
+      flirtyLine1: formData.flirtyLine1 || "Are you tired? Because you've been running through my mind and looking effortlessly stunning all year long.",
+      flirtyLine2: formData.flirtyLine2 || "Science confirms: 99% of your photos are a perfect 10/10, and the other 1% broke the camera.",
+      flirtyLine3: formData.flirtyLine3 || "Another year older, but somehow twice as gorgeous as last year. Explain yourself immediately.",
+      flirtyLine4: formData.flirtyLine4 || "My official birthday contract: I promise to steal 50% of your cake, take 200 candid photos of you, and always be your #1 fan.",
+      message: formData.message || 'Happy Birthday! 🎂 May your day be filled with endless joy and laughter!',
+      senderName: formData.senderName || '',
+      photos: photos.map(p => ({
+        id: p.id,
+        url: p.url,
+        caption: p.caption,
+        storyText: p.storyText || p.caption,
+      })),
+      template,
+      track: selectedTrack,
+      sfxEnabled,
+      createdAt: new Date().toISOString(),
+    };
+  };
+
+  const handleGenerateLocal = () => {
+    const newProject = buildCurrentProject();
+    saveProjectLocal(newProject);
+    setCreatedProject(newProject);
+    setActiveSurpriseProject(newProject);
+  };
+
+  const handleInstantPreview = () => {
+    const previewProj = buildCurrentProject();
+    saveProjectLocal(previewProj);
+    setCreatedProject(previewProj);
+    setActiveSurpriseProject(previewProj);
+  };
+
+  const handleDemoSurprise = (chosenTemplate = 'cinematic') => {
+    const demoProj = {
+      id: 'demo-magic-' + Date.now().toString(36),
+      personName: 'Sophia',
+      milestone: '23rd Birthday ✨',
+      birthDay: '24',
+      birthMonth: 'September',
+      birthYear: getBirthYearForAgeOnDate(23, 'September', 24),
+      flirtyLine1: "Are you tired? Because you've been running through my mind and looking effortlessly stunning all year long.",
+      flirtyLine2: "Science confirms: 99% of your photos are a perfect 10/10, and the other 1% broke the camera.",
+      flirtyLine3: "Another year older, but somehow twice as gorgeous as last year. Explain yourself immediately.",
+      flirtyLine4: "My official birthday contract: I promise to steal 50% of your cake, take 200 candid photos of you, and always be your #1 fan.",
+      message: "Happy Birthday Sophia! 🎂 You bring so much light and laughter wherever you go. May this year be your most extraordinary adventure yet!",
+      senderName: 'With love, Liam',
+      photos: SAMPLE_DEMO_PHOTOS,
+      template: chosenTemplate,
+      track: 'birthday-beat',
+      sfxEnabled: true,
+      createdAt: new Date().toISOString(),
+    };
+    saveProjectLocal(demoProj);
+    setActiveSurpriseProject(demoProj);
+  };
+
+  const resetAll = () => {
+    setFormData({
+      personName: '',
+      milestone: '',
+      message: '',
+      senderName: '',
+      birthDay: '15',
+      birthMonth: 'August',
+      birthYear: '2000',
+      flirtyLine1: "Are you tired? Because you've been running through my mind and looking effortlessly stunning all year long.",
+      flirtyLine2: "Science confirms: 99% of your photos are a perfect 10/10, and the other 1% broke the camera.",
+      flirtyLine3: "Another year older, but somehow twice as gorgeous as last year. Explain yourself immediately.",
+      flirtyLine4: "My official birthday contract: I promise to steal 50% of your cake, take 200 candid photos of you, and always be your #1 fan.",
+    });
+    setPhotos([]);
+    setTemplate('cinematic');
+    setSelectedTrack('birthday-beat');
+    setCurrentStep(1);
+    setMaxUnlockedStep(1);
+    setCreatedProject(null);
+    setActiveSurpriseProject(null);
+    setShowShareModal(false);
+    setCurrentView('create');
+
+    if (window.history.pushState) {
+      const cleanUrl = window.location.protocol + '//' + window.location.host + window.location.pathname;
+      window.history.pushState({ path: cleanUrl }, '', cleanUrl);
+    }
+  };
+
+  const shareProject = createdProject || activeSurpriseProject;
+  const shareParams = new URLSearchParams();
+  if (shareProject) {
+    shareParams.set('gift', shareProject.id);
+    if (shareProject.senderName) {
+      shareParams.set('from', shareProject.senderName);
+    }
+  }
+  const shareUrl = shareProject
+    ? `${window.location.origin}${window.location.pathname}?${shareParams.toString()}`
+    : '';
+
+  if (giftId) {
+    return <GiftLandingView surpriseId={giftId} senderName={giftSenderName} />;
+  }
+
+  // If viewing Surprise Story Experience
+  if (activeSurpriseProject) {
+    return (
+      <>
+        <SurpriseView
+          project={activeSurpriseProject}
+          onExit={() => {
+            setActiveSurpriseProject(null);
+            setCurrentView('home');
+          }}
+          onOpenShare={() => setShowShareModal(true)}
+        />
+
+        {showShareModal && (
+          <ShareModal
+            project={activeSurpriseProject}
+            shareUrl={shareUrl}
+            onClose={() => setShowShareModal(false)}
+            onOpenSurpriseView={() => setShowShareModal(false)}
+          />
+        )}
+      </>
+    );
+  }
+
+  return (
+    <div className="app-shell">
+      <div className="ambient-background" aria-hidden="true">
+        <div className="ambient-orb ambient-orb-one" />
+        <div className="ambient-orb ambient-orb-two" />
+        <div className="ambient-orb ambient-orb-three" />
+        <div className="sparkle-field">
+          {Array.from({ length: 28 }, (_, i) => (
+            <span
+              key={i}
+              className="floating-sparkle"
+              style={{
+                '--x': `${(i * 37) % 100}%`,
+                '--y': `${(i * 61) % 92}%`,
+                '--delay': `${(i % 7) * 0.45}s`,
+                '--size': `${2 + (i % 3)}px`,
+              }}
+            />
+          ))}
+        </div>
+      </div>
+
+      <div className="page-content" style={{ maxWidth: currentView === 'home' ? '1060px' : '860px' }}>
+      <Header
+        currentView={currentView}
+        onGoHome={() => setCurrentView('home')}
+        onGoCreate={() => setCurrentView('create')}
+        onGoDemo={() => handleDemoSurprise('cinematic')}
+        onReset={resetAll}
+      />
+
+      {/* VIEW 1: HOME PAGE */}
+      {currentView === 'home' && (
+        <HomeView
+          onStartCreate={() => setCurrentView('create')}
+          onOpenDemo={() => handleDemoSurprise('cinematic')}
+          onSelectThemeDemo={(themeId) => handleDemoSurprise(themeId)}
+        />
+      )}
+
+      {/* VIEW 2: CREATE WIZARD */}
+      {currentView === 'create' && (
+        <>
+          {/* Floating Instant Preview Button */}
+          <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '14px' }}>
+            <button
+              type="button"
+              onClick={handleInstantPreview}
+              className="btn-secondary"
+              style={{
+                borderRadius: '999px',
+                padding: '8px 18px',
+                fontSize: '13px',
+                background: 'rgba(251, 191, 36, 0.12)',
+                border: '1px solid rgba(251, 191, 36, 0.35)',
+                color: '#fbbf24',
+              }}
+            >
+              <Eye size={15} /> Preview Surprise Story ✨
+            </button>
+          </div>
+
+          {/* Stepper Navigation */}
+          <StepIndicator
+            currentStep={currentStep}
+            onStepClick={(s) => setCurrentStep(s)}
+            maxUnlockedStep={maxUnlockedStep}
+          />
+
+          {/* Step Views */}
+          <main>
+            {currentStep === 1 && (
+              <Step1Details
+                formData={formData}
+                updateFormData={updateFormData}
+                onNext={() => goToStep(2)}
+              />
+            )}
+
+            {currentStep === 2 && (
+              <Step2Photos
+                photos={photos}
+                updatePhotos={updatePhotos}
+                onNext={() => goToStep(3)}
+                onBack={() => setCurrentStep(1)}
+              />
+            )}
+
+            {currentStep === 3 && (
+              <Step3TemplateDuration
+                template={template}
+                setTemplate={setTemplate}
+                onNext={() => goToStep(4)}
+                onBack={() => setCurrentStep(2)}
+              />
+            )}
+
+            {currentStep === 4 && (
+              <Step4Music
+                selectedTrack={selectedTrack}
+                setSelectedTrack={setSelectedTrack}
+                sfxEnabled={sfxEnabled}
+                setSfxEnabled={setSfxEnabled}
+                onNext={() => goToStep(5)}
+                onBack={() => setCurrentStep(3)}
+              />
+            )}
+
+            {currentStep === 5 && (
+              <Step5Generate
+                formData={formData}
+                photos={photos}
+                template={template}
+                selectedTrack={selectedTrack}
+                onGenerateLocal={handleGenerateLocal}
+                onBack={() => setCurrentStep(4)}
+              />
+            )}
+          </main>
+        </>
+      )}
+
+      {/* Share Modal with QR Code and Surprise Link */}
+      {showShareModal && (createdProject || activeSurpriseProject) && (
+        <ShareModal
+          project={createdProject || activeSurpriseProject}
+          shareUrl={shareUrl}
+          onClose={() => setShowShareModal(false)}
+          onOpenSurpriseView={() => {
+            setShowShareModal(false);
+            setActiveSurpriseProject(createdProject || activeSurpriseProject);
+          }}
+        />
+      )}
+      </div>
+    </div>
+  );
+}
