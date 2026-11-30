@@ -36,6 +36,9 @@ create policy "Allow service role full access"
   on public.projects for all
   using (auth.role() = 'service_role');
 
+grant usage on schema public to service_role;
+grant all privileges on table public.projects to service_role;
+
 -- 5. Storage Bucket for Birthday Photos
 insert into storage.buckets (id, name, public)
 values ('birthday-photos', 'birthday-photos', true)
