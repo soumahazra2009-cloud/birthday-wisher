@@ -1,6 +1,9 @@
 // Backend API Service for Shotstack Video Rendering & Supabase Storage
 
-const API_BASE = '/api';
+const API_ORIGIN = (
+  import.meta.env.VITE_API_BASE_URL || 'https://birthday-wisher-uv08.onrender.com'
+).replace(/\/+$/, '');
+const API_BASE = `${API_ORIGIN}/api`;
 
 export async function checkBackendStatus() {
   try {
