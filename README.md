@@ -67,8 +67,10 @@ When you are ready to render standalone MP4 files in the cloud or store photos i
 3. Go to the **SQL Editor** in your Supabase dashboard.
 4. Copy the contents of [`supabase_schema.sql`](supabase_schema.sql) and paste them into the SQL editor, then click **Run**. This creates:
    - The `projects` database table.
+   - A `project_data` column used to load shared surprises on recipients' devices.
    - Public read policies.
    - The `birthday-photos` storage bucket.
+   If you already ran an earlier version of this schema, run the updated SQL again before sharing new projects.
 5. In your Supabase dashboard, go to **Project Settings** $\rightarrow$ **API**:
    - Copy **Project URL** (e.g. `https://xyzcompany.supabase.co`).
    - Copy **service_role secret key** (revealed under Project API Keys).

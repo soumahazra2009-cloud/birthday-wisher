@@ -75,7 +75,7 @@ function BirthdayCake({ candlesBlown, age, cakeCut = false }) {
   );
 }
 
-export default function SurpriseView({ project, onExit, onOpenShare }) {
+export default function SurpriseView({ project, onExit, onOpenShare, isPreparingShare = false }) {
   // Sequence steps: 'gift' -> 'candle' -> 'cake' -> 'story'
   const [currentStep, setCurrentStep] = useState('gift');
   const [candleBlown, setCandleBlown] = useState(false);
@@ -953,10 +953,11 @@ export default function SurpriseView({ project, onExit, onOpenShare }) {
               <button
                 type="button"
                 onClick={onOpenShare}
+                disabled={isPreparingShare}
                 className="pv-unlock-trigger"
                 style={{ fontSize: '15px', padding: '14px 32px' }}
               >
-                <Share2 size={16} /> Share Wish & QR Code
+                <Share2 size={16} /> {isPreparingShare ? 'Preparing Share Link…' : 'Share Wish & QR Code'}
               </button>
 
               <button
@@ -985,9 +986,10 @@ export default function SurpriseView({ project, onExit, onOpenShare }) {
           <button
             type="button"
             onClick={onOpenShare}
+            disabled={isPreparingShare}
             className="pv-unlock-trigger"
           >
-            🎁 Share This Wish & QR Code
+            {isPreparingShare ? 'Saving Surprise…' : '🎁 Share This Wish & QR Code'}
           </button>
         </div>
       )}

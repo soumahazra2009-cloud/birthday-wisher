@@ -10,7 +10,7 @@ import Step5Generate from './components/Step5Generate';
 import SurpriseView from './components/SurpriseView';
 import ShareModal from './components/ShareModal';
 import GiftLandingView from './components/GiftLandingView';
-import { checkBackendStatus } from './services/api';
+import { checkBackendStatus, getProjectCloud, saveProjectCloud } from './services/api';
 import { saveProjectLocal, getProjectLocal, generateProjectId } from './services/storage';
 import { Eye } from 'lucide-react';
 
@@ -50,6 +50,34 @@ const getBirthYearForAgeOnDate = (age, birthMonth, birthDay) => {
   return String(today.getFullYear() - age - (birthdayHasPassed ? 0 : 1));
 };
 
+const readFileAsDataUrl = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => {
+    if (typeof reader.result === 'string') {
+      resolve(reader.result);
+    } else {
+      reject(new Error(`Could not read photo "${file.name}".`));
+    }
+  };
+  reader.onerror = () => reject(reader.error || new Error(`Could not read photo "${file.name}".`));
+  reader.readAsDataURL(file);
+});
+
+const prepareProjectForCloud = async (project) => ({
+  ...project,
+  photos: await Promise.all((project.photos || []).map(async (photo) => {
+    const { file, ...photoData } = photo;
+    if (file && typeof file.arrayBuffer === 'function') {
+      return {
+        ...photoData,
+        imageDataUrl: await readFileAsDataUrl(file),
+        imageName: file.name,
+      };
+    }
+    return photoData;
+  })),
+});
+
 export default function App() {
   // Navigation View: 'home' | 'create'
   const [currentView, setCurrentView] = useState('home');
@@ -81,6 +109,12 @@ export default function App() {
   const [activeSurpriseProject, setActiveSurpriseProject] = useState(null);
   const [showShareModal, setShowShareModal] = useState(false);
   const [backendStatus, setBackendStatus] = useState(null);
+  const [isPreparingShare, setIsPreparingShare] = useState(false);
+  const [shareError, setShareError] = useState('');
+  const [isLoadingSurprise, setIsLoadingSurprise] = useState(
+    () => new URLSearchParams(window.location.search).has('surprise')
+  );
+  const [surpriseError, setSurpriseError] = useState('');
   const urlParams = new URLSearchParams(window.location.search);
   const giftId = urlParams.get('gift');
   const giftSenderName = urlParams.get('from') || (giftId ? getProjectLocal(giftId)?.senderName : '');
@@ -90,35 +124,39 @@ export default function App() {
     checkBackendStatus().then(status => setBackendStatus(status));
   }, []);
 
-  // Check for ?surprise=ID in URL query params on load
+  // Shared surprise data must be loaded from the backend on the recipient's device.
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const surpriseId = params.get('surprise');
-    if (surpriseId) {
-      const found = getProjectLocal(surpriseId);
-      if (found) {
-        setActiveSurpriseProject(found);
-      } else {
-        // Fallback demo surprise if direct link clicked without local storage
-        setActiveSurpriseProject({
-          id: surpriseId,
-          personName: 'Alex',
-          milestone: '21st Birthday ✨',
-          birthDay: '15',
-          birthMonth: 'August',
-          birthYear: getBirthYearForAgeOnDate(21, 'August', 15),
-          flirtyLine1: "Are you tired? Because you've been running through my mind and looking effortlessly stunning all year long.",
-          flirtyLine2: "Science confirms: 99% of your photos are a perfect 10/10, and the other 1% broke the camera.",
-          flirtyLine3: "Another year older, but somehow twice as gorgeous as last year. Explain yourself immediately.",
-          flirtyLine4: "My official birthday contract: I promise to steal 50% of your cake, take 200 candid photos of you, and always be your #1 fan.",
-          message: 'Happy Birthday! 🎂 May your day be filled with joy, laughter, and magical memories!',
-          senderName: 'Your Best Friend',
-          template: 'cinematic',
-          track: 'birthday-beat',
-          photos: SAMPLE_DEMO_PHOTOS,
-        });
+    if (!surpriseId) return undefined;
+
+    let isCurrent = true;
+    const loadSurprise = async () => {
+      try {
+        const result = await getProjectCloud(surpriseId);
+        if (!result.project || result.project.id !== surpriseId) {
+          throw new Error('This birthday surprise could not be found.');
+        }
+        if (isCurrent) {
+          saveProjectLocal(result.project);
+          setActiveSurpriseProject(result.project);
+        }
+      } catch (error) {
+        const localProject = getProjectLocal(surpriseId);
+        if (isCurrent && localProject) {
+          setActiveSurpriseProject(localProject);
+        } else if (isCurrent) {
+          setSurpriseError(error.message || 'This birthday surprise could not be loaded.');
+        }
+      } finally {
+        if (isCurrent) setIsLoadingSurprise(false);
       }
-    }
+    };
+
+    loadSurprise();
+    return () => {
+      isCurrent = false;
+    };
   }, []);
 
   const updateFormData = (fields) => {
@@ -155,6 +193,8 @@ export default function App() {
         url: p.url,
         caption: p.caption,
         storyText: p.storyText || p.caption,
+        file: p.file,
+        name: p.name,
       })),
       template,
       track: selectedTrack,
@@ -198,7 +238,30 @@ export default function App() {
       createdAt: new Date().toISOString(),
     };
     saveProjectLocal(demoProj);
+    setCreatedProject(null);
     setActiveSurpriseProject(demoProj);
+  };
+
+  const handleOpenShare = async () => {
+    const project = activeSurpriseProject || createdProject;
+    if (!project || isPreparingShare) return;
+
+    setIsPreparingShare(true);
+    setShareError('');
+    try {
+      const result = await saveProjectCloud(await prepareProjectForCloud(project));
+      if (!result.project) {
+        throw new Error('The server did not return the saved surprise.');
+      }
+      saveProjectLocal(result.project);
+      setCreatedProject(result.project);
+      setActiveSurpriseProject(result.project);
+      setShowShareModal(true);
+    } catch (error) {
+      setShareError(error.message || 'Could not prepare the share link.');
+    } finally {
+      setIsPreparingShare(false);
+    }
   };
 
   const resetAll = () => {
@@ -231,13 +294,10 @@ export default function App() {
     }
   };
 
-  const shareProject = createdProject || activeSurpriseProject;
+  const shareProject = activeSurpriseProject || createdProject;
   const shareParams = new URLSearchParams();
   if (shareProject) {
-    shareParams.set('gift', shareProject.id);
-    if (shareProject.senderName) {
-      shareParams.set('from', shareProject.senderName);
-    }
+    shareParams.set('surprise', shareProject.id);
   }
   const shareUrl = shareProject
     ? `${window.location.origin}${window.location.pathname}?${shareParams.toString()}`
@@ -247,18 +307,65 @@ export default function App() {
     return <GiftLandingView surpriseId={giftId} senderName={giftSenderName} />;
   }
 
+  if (isLoadingSurprise) {
+    return (
+      <div className="app-shell" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px' }}>
+        <main className="glass-panel" role="status" style={{ maxWidth: '520px', padding: '32px', textAlign: 'center' }}>
+          <h1 className="gradient-text-magic">Opening your birthday surprise…</h1>
+          <p style={{ color: 'var(--text-muted)' }}>Loading the memories and message for you.</p>
+        </main>
+      </div>
+    );
+  }
+
+  if (surpriseError) {
+    return (
+      <div className="app-shell" style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', padding: '24px' }}>
+        <main className="glass-panel" role="alert" style={{ maxWidth: '520px', padding: '32px', textAlign: 'center' }}>
+          <h1 className="gradient-text-magic">Surprise link unavailable</h1>
+          <p style={{ color: 'var(--text-muted)' }}>{surpriseError}</p>
+          <a href={window.location.pathname} className="btn-primary" style={{ textDecoration: 'none' }}>
+            Visit BirthdayMagic
+          </a>
+        </main>
+      </div>
+    );
+  }
+
   // If viewing Surprise Story Experience
   if (activeSurpriseProject) {
     return (
       <>
         <SurpriseView
           project={activeSurpriseProject}
+          isPreparingShare={isPreparingShare}
           onExit={() => {
             setActiveSurpriseProject(null);
             setCurrentView('home');
           }}
-          onOpenShare={() => setShowShareModal(true)}
+          onOpenShare={handleOpenShare}
         />
+
+        {(isPreparingShare || shareError) && (
+          <div
+            role={shareError ? 'alert' : 'status'}
+            style={{
+              position: 'fixed',
+              top: '16px',
+              left: '50%',
+              transform: 'translateX(-50%)',
+              zIndex: 1100,
+              maxWidth: 'calc(100vw - 32px)',
+              padding: '12px 18px',
+              borderRadius: '12px',
+              color: '#fff',
+              background: shareError ? 'rgba(127, 29, 29, 0.96)' : 'rgba(30, 41, 59, 0.96)',
+              border: '1px solid rgba(255,255,255,0.2)',
+            }}
+          >
+            {shareError || 'Saving your surprise so the recipient can open it…'}
+          </div>
+        )}
 
         {showShareModal && (
           <ShareModal
@@ -397,7 +504,7 @@ export default function App() {
       {/* Share Modal with QR Code and Surprise Link */}
       {showShareModal && (createdProject || activeSurpriseProject) && (
         <ShareModal
-          project={createdProject || activeSurpriseProject}
+          project={activeSurpriseProject || createdProject}
           shareUrl={shareUrl}
           onClose={() => setShowShareModal(false)}
           onOpenSurpriseView={() => {

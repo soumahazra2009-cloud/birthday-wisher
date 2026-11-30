@@ -214,15 +214,91 @@ app.post('/api/projects', async (req, res) => {
 
   try {
     const projectData = req.body;
+    if (!projectData || typeof projectData.id !== 'string' || !/^[\w-]+$/.test(projectData.id)) {
+      return res.status(400).json({ success: false, message: 'A valid project ID is required.' });
+    }
+
+    if (!Array.isArray(projectData.photos)) {
+      return res.status(400).json({ success: false, message: 'Photos must be provided as an array.' });
+    }
+
+    if (projectData.photos.length > 10) {
+      return res.status(400).json({ success: false, message: 'A maximum of 10 photos can be saved.' });
+    }
+
+    const storedPhotos = [];
+    for (const [index, photo] of projectData.photos.entries()) {
+      if (!photo || typeof photo !== 'object') {
+        return res.status(400).json({ success: false, message: 'Each photo must be a valid object.' });
+      }
+
+      const { imageDataUrl, imageName, ...photoData } = photo;
+      if (imageDataUrl) {
+        if (typeof imageDataUrl !== 'string') {
+          return res.status(400).json({ success: false, message: 'An uploaded photo has invalid image data.' });
+        }
+        const imageMatch = imageDataUrl.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/]+={0,2})$/);
+        if (!imageMatch) {
+          return res.status(400).json({ success: false, message: 'An uploaded photo has an invalid image format.' });
+        }
+
+        const [, contentType, base64Data] = imageMatch;
+        const extension = contentType.split('/')[1].replace(/[^a-z0-9]/gi, '').toLowerCase() || 'img';
+        const filePath = `${projectData.id}/${Date.now()}-${index}.${extension}`;
+        const { error: uploadError } = await supabase.storage
+          .from('birthday-photos')
+          .upload(filePath, Buffer.from(base64Data, 'base64'), {
+            contentType,
+            upsert: true,
+          });
+
+        if (uploadError) throw uploadError;
+
+        const { data: publicUrlData } = supabase.storage
+          .from('birthday-photos')
+          .getPublicUrl(filePath);
+        storedPhotos.push({
+          ...photoData,
+          name: imageName || photoData.name || '',
+          url: publicUrlData.publicUrl,
+        });
+      } else {
+        if (typeof photoData.url === 'string' && photoData.url.startsWith('blob:')) {
+          return res.status(400).json({
+            success: false,
+            message: 'A selected photo could not be uploaded. Please recreate the surprise and select the photos again.',
+          });
+        }
+        storedPhotos.push(photoData);
+      }
+    }
+
+    const savedProject = {
+      ...projectData,
+      photos: storedPhotos,
+    };
+
     const { data, error } = await supabase
       .from('projects')
-      .insert([projectData])
-      .select()
+      .upsert([{
+        id: savedProject.id,
+        person_name: savedProject.personName || 'Special One',
+        milestone: savedProject.milestone || null,
+        message: savedProject.message || '',
+        sender_name: savedProject.senderName || '',
+        template: savedProject.template || 'cinematic',
+        track: savedProject.track || 'birthday-beat',
+        photos: storedPhotos,
+        project_data: savedProject,
+        created_at: savedProject.createdAt || new Date().toISOString(),
+      }], { onConflict: 'id' })
+      .select('project_data')
       .single();
 
     if (error) throw error;
-    res.json({ success: true, project: data });
+    res.json({ success: true, project: data.project_data });
   } catch (err) {
+    console.error('Save project error:', err.message);
     res.status(500).json({ success: false, message: err.message });
   }
 });
@@ -237,14 +313,18 @@ app.get('/api/projects/:id', async (req, res) => {
     const { id } = req.params;
     const { data, error } = await supabase
       .from('projects')
-      .select('*')
+      .select('project_data')
       .eq('id', id)
-      .single();
+      .maybeSingle();
 
     if (error) throw error;
-    res.json({ success: true, project: data });
+    if (!data || !data.project_data) {
+      return res.status(404).json({ success: false, message: 'Birthday surprise not found.' });
+    }
+    res.json({ success: true, project: data.project_data });
   } catch (err) {
-    res.status(404).json({ success: false, message: 'Project not found' });
+    console.error('Fetch project error:', err.message);
+    res.status(500).json({ success: false, message: 'Failed to load the saved birthday surprise.' });
   }
 });
 
