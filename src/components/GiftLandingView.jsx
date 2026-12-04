@@ -36,7 +36,7 @@ export default function GiftLandingView({
 
     const timer = window.setInterval(() => {
       setActivePhotoIndex((index) => (index + 1) % photos.length);
-    }, 2400);
+    }, 2100);
 
     return () => window.clearInterval(timer);
   }, [isRevealed, photos.length]);
