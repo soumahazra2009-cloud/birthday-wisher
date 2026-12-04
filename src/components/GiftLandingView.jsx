@@ -14,6 +14,7 @@ export default function GiftLandingView({
 }) {
   const [isOpening, setIsOpening] = useState(false);
   const [isRevealed, setIsRevealed] = useState(false);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
   const photos = Array.isArray(project?.photos)
     ? project.photos.filter((photo) => photo && typeof (photo.url || photo.imageDataUrl) === 'string')
     : [];
@@ -23,6 +24,22 @@ export default function GiftLandingView({
     const timer = window.setTimeout(() => setIsRevealed(true), 850);
     return () => window.clearTimeout(timer);
   }, [isOpening]);
+
+  useEffect(() => {
+    if (
+      !isRevealed ||
+      photos.length < 2 ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return undefined;
+    }
+
+    const timer = window.setInterval(() => {
+      setActivePhotoIndex((index) => (index + 1) % photos.length);
+    }, 2400);
+
+    return () => window.clearInterval(timer);
+  }, [isRevealed, photos.length]);
 
   const handleOpenGift = () => {
     if (isOpening) return;
@@ -36,11 +53,12 @@ export default function GiftLandingView({
         className="glass-panel"
         style={{
           width: '100%',
-          maxWidth: '560px',
+          maxWidth: isRevealed ? 'min(880px, calc(100vw - 48px))' : '560px',
           padding: 'clamp(24px, 6vw, 44px)',
           textAlign: 'center',
           border: '1px solid rgba(247, 201, 107, 0.3)',
           boxShadow: '0 25px 70px rgba(0, 0, 0, 0.55), 0 0 40px var(--accent-pink-glow)',
+          transition: 'max-width 0.6s ease',
         }}
       >
         <div className="badge badge-gold" style={{ margin: '0 auto 16px', width: 'fit-content' }}>
@@ -60,20 +78,33 @@ export default function GiftLandingView({
         {isRevealed && photos.length > 0 && (
           <div className="gift-landing-photo-scene" aria-label="Photos from your birthday surprise">
             <div className="gift-landing-photo-orbit">
-              {photos.map((photo, index) => (
-                <div
-                  className="gift-landing-photo-card"
-                  key={photo.id || photo.url || index}
-                  style={{
-                    '--photo-angle': `${(360 / photos.length) * index}deg`,
-                    '--photo-counter-rotation': `${(-360 / photos.length) * index}deg`,
-                    '--photo-card-width': `${Math.max(48, Math.min(118, (2 * Math.PI * 64 * 0.86) / photos.length))}px`,
-                    zIndex: index + 1,
-                  }}
-                >
-                  <img src={photo.url || photo.imageDataUrl} alt="" draggable="false" />
-                </div>
-              ))}
+              {photos.map((photo, index) => {
+                let offset = (index - activePhotoIndex + photos.length) % photos.length;
+                if (offset > photos.length / 2) offset -= photos.length;
+                const distance = Math.abs(offset);
+                const isVisible = distance <= 2;
+                const slotDistance = Math.min(115, window.innerWidth * 0.22);
+                const cardWidth = Math.min(260, Math.max(180, window.innerWidth * 0.265));
+
+                return (
+                  <div
+                    className="gift-landing-photo-card"
+                    key={photo.id || photo.url || index}
+                    style={{
+                      '--photo-x': `${offset * slotDistance}px`,
+                      '--photo-y': `${distance * 8}px`,
+                      '--photo-depth': `${distance * -42}px`,
+                      '--photo-scale': `${Math.max(0.58, 1 - distance * 0.16)}`,
+                      '--photo-tilt': `${offset * -3}deg`,
+                      '--photo-card-width': `${cardWidth}px`,
+                      opacity: isVisible ? 1 : 0,
+                      zIndex: photos.length - distance,
+                    }}
+                  >
+                    <img src={photo.url || photo.imageDataUrl} alt="" draggable="false" />
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
