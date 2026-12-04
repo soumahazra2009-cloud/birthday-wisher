@@ -805,34 +805,29 @@ body {
 .gift-landing-photo-scene {
   position: relative;
   width: 100%;
-  height: 132px;
+  height: 220px;
   margin: 0 auto 18px;
-  perspective: 760px;
-  transform-style: preserve-3d;
 }
 
 .gift-landing-photo-orbit {
   position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
-  animation: giftLandingPhotoRevolve 20s linear infinite;
-  will-change: transform;
 }
 
 .gift-landing-photo-card {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(88px, 24vw, 128px);
+  width: var(--photo-card-width);
   aspect-ratio: 4 / 3;
   padding: 5px;
   border: 1px solid rgba(255, 255, 255, 0.62);
   border-radius: 8px;
   background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(214, 205, 223, 0.76));
   box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.5);
-  transform: translate(-50%, -50%) rotateY(var(--photo-angle)) translateZ(clamp(74px, 22vw, 118px));
-  transform-style: preserve-3d;
-  backface-visibility: hidden;
+  transform: translate(-50%, -50%) rotate(var(--photo-angle)) translateY(-64px) rotate(var(--photo-counter-rotation));
+  animation: giftLandingPhotoOrbitCard 22s linear infinite;
+  will-change: transform;
 }
 
 .gift-landing-photo-card::after {
@@ -850,7 +845,7 @@ body {
   height: 100%;
   border-radius: 4px;
   object-fit: cover;
-  filter: brightness(0.62) saturate(0.78);
+  filter: brightness(0.1) saturate(0.72);
 }
 
 .gift-landing-photo-status {
@@ -886,9 +881,17 @@ body {
   to { transform: rotate(1.5deg); }
 }
 
-@keyframes giftLandingPhotoRevolve {
-  from { transform: rotateY(0deg); }
-  to { transform: rotateY(360deg); }
+@keyframes giftLandingPhotoOrbitCard {
+  0% {
+    transform: translate(-50%, -50%) rotate(var(--photo-angle)) translateY(-64px) rotate(var(--photo-counter-rotation));
+  }
+  100% {
+    transform:
+      translate(-50%, -50%)
+      rotate(calc(var(--photo-angle) + 360deg))
+      translateY(-64px)
+      rotate(calc(var(--photo-counter-rotation) - 360deg));
+  }
 }
 
 @keyframes glowPulse {
@@ -897,7 +900,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gift-landing-photo-orbit {
+  .gift-landing-photo-card {
     animation: none;
   }
 }

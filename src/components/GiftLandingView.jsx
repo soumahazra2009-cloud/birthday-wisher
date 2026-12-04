@@ -64,7 +64,12 @@ export default function GiftLandingView({
                 <div
                   className="gift-landing-photo-card"
                   key={photo.id || photo.url || index}
-                  style={{ '--photo-angle': `${(360 / photos.length) * index}deg` }}
+                  style={{
+                    '--photo-angle': `${(360 / photos.length) * index}deg`,
+                    '--photo-counter-rotation': `${(-360 / photos.length) * index}deg`,
+                    '--photo-card-width': `${Math.max(48, Math.min(118, (2 * Math.PI * 64 * 0.86) / photos.length))}px`,
+                    zIndex: index + 1,
+                  }}
                 >
                   <img src={photo.url || photo.imageDataUrl} alt="" draggable="false" />
                 </div>
