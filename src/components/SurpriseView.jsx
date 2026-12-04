@@ -104,6 +104,9 @@ export default function SurpriseView({
   const birthdayCandleCount = String(birthdayAge).length;
 
   const photos = Array.isArray(project.photos) ? project.photos : [];
+  const giftPhotos = photos.filter((photo) =>
+    photo && typeof (photo.url || photo.imageDataUrl) === 'string'
+  );
 
   // Birthday Memory calculation from birth date
   const birthMemory = getBirthMemory(
@@ -177,9 +180,13 @@ export default function SurpriseView({
 
     triggerPartyPopper(0.5, 0.5);
 
+    const giftRevealDuration = isRecipientView && giftPhotos.length
+      ? Math.max(4200, 2500 + giftPhotos.length * 480)
+      : 4200;
+
     setTimeout(() => {
       setCurrentStep('candle');
-    }, 4200);
+    }, giftRevealDuration);
   };
 
   // 2. STEP 2: BLOW THE CANDLE
@@ -318,12 +325,13 @@ export default function SurpriseView({
               animationDelay: `${b.delay}s`,
             }}
           >
-            <div style={{
+            <div className="drifting-balloon-body" style={{
               width: `${b.size}px`,
               height: `${b.size * 1.3}px`,
               background: `radial-gradient(circle at 35% 30%, #ffffff 0%, ${b.color} 55%, #000 100%)`,
               borderRadius: '50% 50% 50% 50% / 40% 40% 60% 60%',
-              boxShadow: `0 8px 20px ${b.color}66`,
+              boxShadow: `inset 4px 5px 8px rgba(255, 255, 255, 0.4), inset -6px -9px 10px rgba(0, 0, 0, 0.32), 0 8px 20px ${b.color}66`,
+              border: '1px solid rgba(255, 255, 255, 0.24)',
               position: 'relative',
             }}>
               <div style={{
@@ -336,15 +344,9 @@ export default function SurpriseView({
                 background: b.color,
                 borderRadius: '2px',
               }} />
-              <div style={{
-                position: 'absolute',
-                top: '100%',
-                left: '50%',
-                width: '1px',
-                height: '45px',
-                background: 'rgba(255, 255, 255, 0.4)',
-                transform: 'translateX(-50%)',
-              }} />
+              <svg className="balloon-string" viewBox="0 0 16 48" aria-hidden="true">
+                <path d="M8 0 C8 10 14 14 10 23 S2 35 8 48" />
+              </svg>
             </div>
           </div>
         ))}
@@ -453,6 +455,34 @@ export default function SurpriseView({
               <div className="gift-cake-emerge">
                 <BirthdayCake candlesBlown={false} age={birthdayAge} />
               </div>
+              {isRecipientView && isGiftOpening && giftPhotos.length > 0 && (
+                <div className="gift-photo-pop-out" aria-hidden="true">
+                  {giftPhotos.map((photo, index) => {
+                    const delay = 0.85 + index * 0.36;
+                    const tilt = ((index % 5) - 2) * 2;
+                    const offset = (index - (giftPhotos.length - 1) / 2) * 10;
+
+                    return (
+                      <div
+                        className="gift-photo-pop"
+                        key={photo.id || photo.url || index}
+                        style={{
+                          '--photo-delay': `${delay}s`,
+                          '--photo-sway-delay': `${delay + 1.2}s`,
+                          '--photo-tilt': `${tilt}deg`,
+                          '--photo-offset': `${offset}px`,
+                          '--photo-bottom': `${index * 3}px`,
+                          zIndex: index + 1,
+                        }}
+                      >
+                        <div className="gift-photo-card">
+                          <img src={photo.url || photo.imageDataUrl} alt="" draggable="false" />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
               <div className="gift-box-body">
                 <span className="gift-ribbon gift-ribbon-vertical" />
                 <span className="gift-box-shine" />

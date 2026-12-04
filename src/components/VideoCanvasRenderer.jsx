@@ -171,16 +171,48 @@ export default function VideoCanvasRenderer({ project, autoPlay = true, onComple
         if (b.y < -80) b.y = 750 + Math.random() * 100;
 
         ctx.save();
+        const balloonGradient = ctx.createRadialGradient(
+          b.x - b.radius * 0.28,
+          b.y - b.radius * 0.42,
+          b.radius * 0.04,
+          b.x,
+          b.y,
+          b.radius * 1.3
+        );
+        balloonGradient.addColorStop(0, 'rgba(255, 255, 255, 0.9)');
+        balloonGradient.addColorStop(0.16, b.color);
+        balloonGradient.addColorStop(0.72, b.color);
+        balloonGradient.addColorStop(1, 'rgba(18, 12, 32, 0.72)');
         ctx.beginPath();
-        ctx.fillStyle = b.color;
         ctx.ellipse(b.x, b.y, b.radius * 0.85, b.radius * 1.15, 0, 0, Math.PI * 2);
+        ctx.fillStyle = balloonGradient;
         ctx.fill();
-        // Balloon knot & string
+        ctx.beginPath();
+        ctx.ellipse(
+          b.x - b.radius * 0.24,
+          b.y - b.radius * 0.38,
+          b.radius * 0.13,
+          b.radius * 0.25,
+          -0.3,
+          0,
+          Math.PI * 2
+        );
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.52)';
+        ctx.fill();
+        // Balloon knot and gently waving string
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
         ctx.lineWidth = 1.2;
+        const stringWave = Math.sin(currentTime * 2 + b.wobble) * 5;
         ctx.beginPath();
         ctx.moveTo(b.x, b.y + b.radius * 1.15);
-        ctx.lineTo(b.x + Math.sin(b.y * 0.05) * 6, b.y + b.radius * 1.15 + 35);
+        ctx.bezierCurveTo(
+          b.x + stringWave,
+          b.y + b.radius * 1.15 + 12,
+          b.x - stringWave,
+          b.y + b.radius * 1.15 + 24,
+          b.x + stringWave * 0.35,
+          b.y + b.radius * 1.15 + 35
+        );
         ctx.stroke();
         ctx.restore();
       });
