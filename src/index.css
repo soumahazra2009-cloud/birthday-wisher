@@ -802,6 +802,63 @@ body {
   background: #100b18;
 }
 
+.gift-landing-photo-scene {
+  position: relative;
+  width: 100%;
+  height: 132px;
+  margin: 0 auto 18px;
+  perspective: 760px;
+  transform-style: preserve-3d;
+}
+
+.gift-landing-photo-orbit {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: giftLandingPhotoRevolve 20s linear infinite;
+  will-change: transform;
+}
+
+.gift-landing-photo-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(88px, 24vw, 128px);
+  aspect-ratio: 4 / 3;
+  padding: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.62);
+  border-radius: 8px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.86), rgba(214, 205, 223, 0.76));
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.5);
+  transform: translate(-50%, -50%) rotateY(var(--photo-angle)) translateZ(clamp(74px, 22vw, 118px));
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+
+.gift-landing-photo-card::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border-radius: 4px;
+  background: rgba(5, 4, 12, 0.2);
+  pointer-events: none;
+}
+
+.gift-landing-photo-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  object-fit: cover;
+  filter: brightness(0.62) saturate(0.78);
+}
+
+.gift-landing-photo-status {
+  margin: -10px 0 18px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
 .gift-opening .gift-box-lid {
   animation: giftLidOpen 0.85s cubic-bezier(0.18, 0.72, 0.24, 1) forwards;
 }
@@ -829,9 +886,20 @@ body {
   to { transform: rotate(1.5deg); }
 }
 
+@keyframes giftLandingPhotoRevolve {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+
 @keyframes glowPulse {
   0%, 100% { opacity: 0.55; transform: scale(0.96); }
   50% { opacity: 0.95; transform: scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-landing-photo-orbit {
+    animation: none;
+  }
 }
 
 @keyframes giftFloat {

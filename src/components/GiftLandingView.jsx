@@ -2,9 +2,21 @@ import React, { useEffect, useState } from 'react';
 import { ExternalLink, Sparkles } from 'lucide-react';
 import { soundEffects } from '../services/audioEngine';
 
-export default function GiftLandingView({ surpriseId, senderName, isLoading, error, onContinue }) {
+export default function GiftLandingView({
+  surpriseId,
+  senderName,
+  project,
+  isLoadingPhotos,
+  photoError,
+  isLoading,
+  error,
+  onContinue,
+}) {
   const [isOpening, setIsOpening] = useState(false);
   const [isRevealed, setIsRevealed] = useState(false);
+  const photos = Array.isArray(project?.photos)
+    ? project.photos.filter((photo) => photo && typeof (photo.url || photo.imageDataUrl) === 'string')
+    : [];
 
   useEffect(() => {
     if (!isOpening) return undefined;
@@ -45,6 +57,30 @@ export default function GiftLandingView({ surpriseId, senderName, isLoading, err
             : 'Tap the gift to unwrap it and reveal what’s inside.')}
         </p>
 
+        {isRevealed && photos.length > 0 && (
+          <div className="gift-landing-photo-scene" aria-label="Photos from your birthday surprise">
+            <div className="gift-landing-photo-orbit">
+              {photos.map((photo, index) => (
+                <div
+                  className="gift-landing-photo-card"
+                  key={photo.id || photo.url || index}
+                  style={{ '--photo-angle': `${(360 / photos.length) * index}deg` }}
+                >
+                  <img src={photo.url || photo.imageDataUrl} alt="" draggable="false" />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {isRevealed && isLoadingPhotos && photos.length === 0 && (
+          <p className="gift-landing-photo-status" role="status">Gathering your photos…</p>
+        )}
+        {isRevealed && photoError && photos.length === 0 && !isLoadingPhotos && (
+          <p className="gift-landing-photo-status" role="status">
+            Photos could not be loaded yet. You can still continue to your surprise.
+          </p>
+        )}
+
         {!isRevealed ? (
           <button
             type="button"
@@ -76,7 +112,7 @@ export default function GiftLandingView({ surpriseId, senderName, isLoading, err
           <button
             type="button"
             className="btn-gold"
-            onClick={() => onContinue(surpriseId)}
+            onClick={() => onContinue(surpriseId, project)}
             disabled={isLoading}
             style={{
               width: '100%',

@@ -115,6 +115,9 @@ export default function App() {
     () => new URLSearchParams(window.location.search).has('surprise')
   );
   const [surpriseError, setSurpriseError] = useState('');
+  const [giftLandingProject, setGiftLandingProject] = useState(null);
+  const [isLoadingGiftLandingProject, setIsLoadingGiftLandingProject] = useState(false);
+  const [giftLandingPhotoError, setGiftLandingPhotoError] = useState('');
   const [fullscreenNotice, setFullscreenNotice] = useState('');
   const urlParams = new URLSearchParams(window.location.search);
   const giftId = urlParams.get('gift');
@@ -125,6 +128,43 @@ export default function App() {
   useEffect(() => {
     checkBackendStatus().then(status => setBackendStatus(status));
   }, []);
+
+  useEffect(() => {
+    if (!giftId) {
+      setGiftLandingProject(null);
+      setIsLoadingGiftLandingProject(false);
+      setGiftLandingPhotoError('');
+      return undefined;
+    }
+
+    let isCurrent = true;
+    setGiftLandingProject(null);
+    setGiftLandingPhotoError('');
+    setIsLoadingGiftLandingProject(true);
+
+    getProjectCloud(giftId)
+      .then(result => {
+        if (!result.project || result.project.id !== giftId) {
+          throw new Error('This birthday surprise could not be found.');
+        }
+        if (isCurrent) {
+          saveProjectLocal(result.project);
+          setGiftLandingProject(result.project);
+        }
+      })
+      .catch(error => {
+        if (isCurrent) {
+          setGiftLandingPhotoError(error.message || 'The surprise photos could not be loaded.');
+        }
+      })
+      .finally(() => {
+        if (isCurrent) setIsLoadingGiftLandingProject(false);
+      });
+
+    return () => {
+      isCurrent = false;
+    };
+  }, [giftId]);
 
   // Shared surprise data must be loaded from the backend on the recipient's device.
   useEffect(() => {
@@ -266,7 +306,7 @@ export default function App() {
     }
   };
 
-  const handleContinueToSurprise = async (surpriseId) => {
+  const handleContinueToSurprise = async (surpriseId, loadedProject) => {
     setIsLoadingSurprise(true);
     setSurpriseError('');
     setFullscreenNotice('');
@@ -287,18 +327,20 @@ export default function App() {
     }
 
     try {
-      const result = await getProjectCloud(surpriseId);
-      if (!result.project || result.project.id !== surpriseId) {
+      const project = loadedProject && loadedProject.id === surpriseId
+        ? loadedProject
+        : (await getProjectCloud(surpriseId)).project;
+      if (!project || project.id !== surpriseId) {
         throw new Error('This birthday surprise could not be found.');
       }
 
-      saveProjectLocal(result.project);
+      saveProjectLocal(project);
       const surpriseUrl = new URL(window.location.href);
       surpriseUrl.searchParams.delete('gift');
       surpriseUrl.searchParams.delete('from');
       surpriseUrl.searchParams.set('surprise', surpriseId);
       window.history.replaceState({}, '', surpriseUrl);
-      setActiveSurpriseProject(result.project);
+      setActiveSurpriseProject(project);
     } catch (error) {
       setSurpriseError(error.message || 'This birthday surprise could not be loaded.');
     } finally {
@@ -353,6 +395,9 @@ export default function App() {
       <GiftLandingView
         surpriseId={giftId}
         senderName={giftSenderName}
+        project={giftLandingProject}
+        isLoadingPhotos={isLoadingGiftLandingProject}
+        photoError={giftLandingPhotoError}
         isLoading={isLoadingSurprise}
         error={surpriseError}
         onContinue={handleContinueToSurprise}
