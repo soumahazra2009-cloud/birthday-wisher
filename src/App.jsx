@@ -87,7 +87,6 @@ export default function App() {
   // Form State
   const [formData, setFormData] = useState({
     personName: '',
-    milestone: '',
     message: '',
     senderName: '',
     birthDay: '15',
@@ -221,7 +220,6 @@ export default function App() {
     return {
       id: generateProjectId(),
       personName: formData.personName || 'Alex',
-      milestone: formData.milestone || '21st Birthday ✨',
       birthDay: formData.birthDay || '15',
       birthMonth: formData.birthMonth || 'August',
       birthYear: formData.birthYear || '2000',
@@ -361,7 +359,6 @@ export default function App() {
   const resetAll = () => {
     setFormData({
       personName: '',
-      milestone: '',
       message: '',
       senderName: '',
       birthDay: '15',

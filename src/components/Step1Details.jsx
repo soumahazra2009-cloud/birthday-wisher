@@ -87,43 +87,25 @@ export default function Step1Details({ formData, updateFormData, onNext }) {
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '22px' }}>
-        {/* Name and Milestone */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
-          <div>
-            <label className="input-label" htmlFor="personName">
-              <span>Birthday Person's Name *</span>
-              <span style={{ fontSize: '12px', color: 'var(--gold)' }}>Required</span>
-            </label>
-            <input
-              id="personName"
-              type="text"
-              className="text-input"
-              placeholder="e.g. Maya, Lucas, Sarah..."
-              maxLength={50}
-              value={formData.personName}
-              onChange={(e) => {
-                setError('');
-                updateFormData({ personName: e.target.value });
-              }}
-              autoFocus
-            />
-          </div>
-
-          <div>
-            <label className="input-label" htmlFor="milestone">
-              <span>Milestone / Age (Optional)</span>
-              <span style={{ fontSize: '12px', color: 'var(--text-dim)' }}>e.g. 21st, 25th, Sweet 16</span>
-            </label>
-            <input
-              id="milestone"
-              type="text"
-              className="text-input"
-              placeholder="e.g. 21st Birthday ✨"
-              maxLength={30}
-              value={formData.milestone || ''}
-              onChange={(e) => updateFormData({ milestone: e.target.value })}
-            />
-          </div>
+        {/* Birthday Person */}
+        <div>
+          <label className="input-label" htmlFor="personName">
+            <span>Birthday Person's Name *</span>
+            <span style={{ fontSize: '12px', color: 'var(--gold)' }}>Required</span>
+          </label>
+          <input
+            id="personName"
+            type="text"
+            className="text-input"
+            placeholder="e.g. Maya, Lucas, Sarah..."
+            maxLength={50}
+            value={formData.personName}
+            onChange={(e) => {
+              setError('');
+              updateFormData({ personName: e.target.value });
+            }}
+            autoFocus
+          />
         </div>
 
         {/* DATE OF BIRTH SELECTOR */}
