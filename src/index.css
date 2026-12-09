@@ -756,51 +756,6 @@ body {
   animation: cakeRiseFromGift 2.8s cubic-bezier(0.2, 0.75, 0.2, 1) 0.25s forwards;
 }
 
-.gift-photo-pop-out {
-  position: absolute;
-  z-index: 8;
-  top: 70px;
-  left: 50%;
-  width: 100%;
-  height: 195px;
-  transform: translateX(-50%);
-  perspective: 700px;
-  pointer-events: none;
-}
-
-.gift-photo-pop {
-  position: absolute;
-  left: calc(50% + var(--photo-offset));
-  bottom: var(--photo-bottom);
-  width: clamp(112px, 30vw, 155px);
-  aspect-ratio: 4 / 3;
-  opacity: 0;
-  transform: translate(-50%, 100px) scale(0.32);
-  transform-origin: center bottom;
-  animation: giftPhotoPop 1.15s cubic-bezier(0.18, 0.78, 0.25, 1) var(--photo-delay) forwards;
-}
-
-.gift-photo-card {
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  padding: 6px 6px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  border-radius: 6px;
-  background: linear-gradient(145deg, #fff, #e8e2ed);
-  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.38), inset 0 1px 2px rgba(255, 255, 255, 0.95);
-  animation: giftPhotoSway 5.5s ease-in-out var(--photo-sway-delay) infinite alternate;
-}
-
-.gift-photo-card img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 3px;
-  object-fit: cover;
-  background: #100b18;
-}
-
 .gift-landing-photo-scene {
   position: relative;
   width: 100%;
@@ -868,17 +823,6 @@ body {
   18% { opacity: 1; }
   72% { bottom: calc(100% - clamp(210px, 23vw, 246px)); transform: translateX(-50%) scale(0.62); }
   100% { opacity: 1; bottom: calc(100% - clamp(210px, 23vw, 246px)); transform: translateX(-50%) scale(0.62); }
-}
-
-@keyframes giftPhotoPop {
-  0% { opacity: 0; transform: translate(-50%, 100px) scale(0.32) rotate(0); }
-  24% { opacity: 1; }
-  100% { opacity: 1; transform: translate(-50%, -95px) scale(0.9) rotate(var(--photo-tilt)); }
-}
-
-@keyframes giftPhotoSway {
-  from { transform: rotate(-1.5deg); }
-  to { transform: rotate(1.5deg); }
 }
 
 @keyframes glowPulse {

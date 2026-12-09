@@ -115,9 +115,6 @@ export default function SurpriseView({
     project.birthYear || '2000'
   );
   const photos = Array.isArray(project.photos) ? project.photos : [];
-  const giftPhotos = photos.filter((photo) =>
-    photo && typeof (photo.url || photo.imageDataUrl) === 'string'
-  );
 
   // Birthday Memory calculation from birth date
   const birthMemory = getBirthMemory(
@@ -191,13 +188,9 @@ export default function SurpriseView({
 
     triggerPartyPopper(0.5, 0.5);
 
-    const giftRevealDuration = isRecipientView && giftPhotos.length
-      ? Math.max(4200, 2500 + giftPhotos.length * 480)
-      : 4200;
-
     setTimeout(() => {
       setCurrentStep('wish');
-    }, giftRevealDuration);
+    }, 4200);
   };
 
   // 2. STEP 2: MAKE A WISH
@@ -466,34 +459,6 @@ export default function SurpriseView({
               <div className="gift-cake-emerge">
                 <BirthdayCake age={birthdayAge} />
               </div>
-              {isRecipientView && isGiftOpening && giftPhotos.length > 0 && (
-                <div className="gift-photo-pop-out" aria-hidden="true">
-                  {giftPhotos.map((photo, index) => {
-                    const delay = 0.85 + index * 0.36;
-                    const tilt = ((index % 5) - 2) * 2;
-                    const offset = (index - (giftPhotos.length - 1) / 2) * 10;
-
-                    return (
-                      <div
-                        className="gift-photo-pop"
-                        key={photo.id || photo.url || index}
-                        style={{
-                          '--photo-delay': `${delay}s`,
-                          '--photo-sway-delay': `${delay + 1.2}s`,
-                          '--photo-tilt': `${tilt}deg`,
-                          '--photo-offset': `${offset}px`,
-                          '--photo-bottom': `${index * 3}px`,
-                          zIndex: index + 1,
-                        }}
-                      >
-                        <div className="gift-photo-card">
-                          <img src={photo.url || photo.imageDataUrl} alt="" draggable="false" />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              )}
               <div className="gift-box-body">
                 <span className="gift-ribbon gift-ribbon-vertical" />
                 <span className="gift-box-shine" />
