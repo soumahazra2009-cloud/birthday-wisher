@@ -33,14 +33,50 @@ function getAgeFromBirthDate(dayValue, monthValue, yearValue) {
   return Math.max(0, age);
 }
 
-function BirthdayCake({ candlesBlown, age, cakeCut = false }) {
-  const ageDigits = String(age).split('');
-  const candleCount = ageDigits.length;
+function BirthdayCake({ age, candlesBlown = false, cakeCut = false }) {
+  const [frame, setFrame] = useState(1);
 
+  useEffect(() => {
+    for (let frameNumber = 1; frameNumber <= 5; frameNumber += 1) {
+      const image = new window.Image();
+      image.src = `/images/birthday-cake-frame-${String(frameNumber).padStart(2, '0')}.png`;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!cakeCut) {
+      setFrame(1);
+      return undefined;
+    }
+
+    const cutFrames = [2, 3, 4, 5];
+    let frameIndex = 0;
+    let timer;
+    const advanceFrame = () => {
+      setFrame(cutFrames[frameIndex]);
+      frameIndex += 1;
+      if (frameIndex < cutFrames.length) {
+        timer = window.setTimeout(advanceFrame, 100);
+      }
+    };
+
+    timer = window.setTimeout(advanceFrame, 100);
+    return () => window.clearTimeout(timer);
+  }, [cakeCut]);
+
+  const frameNumber = String(frame).padStart(2, '0');
   return (
-    <div className={`birthday-cake${cakeCut ? ' is-cut' : ''}`} aria-label={`Birthday cake with age ${age} shown on ${candleCount} numeral candle${candleCount === 1 ? '' : 's'}, ${candlesBlown ? 'blown out' : 'lit'}${cakeCut ? ' with a slice removed' : ''}`}>
+    <div className="birthday-cake-wrap">
+      <img
+        className="birthday-cake"
+        src={`/images/birthday-cake-frame-${frameNumber}.png`}
+        alt={frame >= 3
+          ? 'Birthday cake with a slice removed, showing its chocolate and sponge layers'
+          : 'White-frosted birthday cake with chocolate drips, colorful sprinkles, and cream swirls'}
+        draggable="false"
+      />
       <div className="cake-candles" aria-hidden="true">
-        {ageDigits.map((digit, index) => (
+        {String(age).split('').map((digit, index) => (
           <div className={`cake-candle ${candlesBlown ? 'is-blown' : ''}`} key={`${digit}-${index}`}>
             {!candlesBlown && <span className="cake-flame" />}
             {candlesBlown && <span className="cake-smoke" />}
@@ -48,29 +84,6 @@ function BirthdayCake({ candlesBlown, age, cakeCut = false }) {
           </div>
         ))}
       </div>
-      <div className="cake-upper-tier">
-        <div className="cake-upper-top">
-          <div className="cake-cherries" aria-hidden="true">
-            {Array.from({ length: 6 }, (_, index) => <span key={index} />)}
-          </div>
-        </div>
-        <div className="cake-chocolate-drip" />
-      </div>
-      <div className="cake-lower-tier"><div className="cake-lower-drip" /></div>
-      <div className="cake-cream-decorations" aria-hidden="true">
-        {Array.from({ length: 6 }, (_, index) => <span key={index} />)}
-      </div>
-      {cakeCut && (
-        <>
-          <div className="cake-cut-gap" aria-hidden="true" />
-          <div className="cake-slice-piece" aria-label="A slice of birthday cake">
-            <span className="cake-slice-side" />
-            <span className="cake-slice-chocolate" />
-            <span className="cake-slice-cream" />
-          </div>
-        </>
-      )}
-      <div className="cake-board" />
     </div>
   );
 }
@@ -82,9 +95,9 @@ export default function SurpriseView({
   isPreparingShare = false,
   isRecipientView = false,
 }) {
-  // Sequence steps: 'gift' -> 'candle' -> 'cake' -> 'story'
+  // Sequence steps: 'gift' -> 'wish' -> 'cake' -> 'story'
   const [currentStep, setCurrentStep] = useState('gift');
-  const [candleBlown, setCandleBlown] = useState(false);
+  const [wishMade, setWishMade] = useState(false);
   const [cakeCut, setCakeCut] = useState(false);
   const [isGiftOpening, setIsGiftOpening] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
@@ -101,8 +114,6 @@ export default function SurpriseView({
     project.birthMonth || 'August',
     project.birthYear || '2000'
   );
-  const birthdayCandleCount = String(birthdayAge).length;
-
   const photos = Array.isArray(project.photos) ? project.photos : [];
   const giftPhotos = photos.filter((photo) =>
     photo && typeof (photo.url || photo.imageDataUrl) === 'string'
@@ -185,14 +196,14 @@ export default function SurpriseView({
       : 4200;
 
     setTimeout(() => {
-      setCurrentStep('candle');
+      setCurrentStep('wish');
     }, giftRevealDuration);
   };
 
-  // 2. STEP 2: BLOW THE CANDLE
-  const handleBlowCandle = () => {
-    if (candleBlown) return;
-    setCandleBlown(true);
+  // 2. STEP 2: MAKE A WISH
+  const handleMakeWish = () => {
+    if (wishMade) return;
+    setWishMade(true);
     soundEffects.playFanfare();
 
     triggerPartyPopper(0.5, 0.45);
@@ -204,7 +215,7 @@ export default function SurpriseView({
 
   // 3. STEP 3: CUT THE CAKE
   const handleCutCake = () => {
-    if (cakeCut || !candleBlown) return;
+    if (cakeCut || !wishMade) return;
     setCakeCut(true);
     soundEffects.playGiftOpen();
 
@@ -221,7 +232,7 @@ export default function SurpriseView({
 
   const handleRestart = () => {
     setCurrentStep('gift');
-    setCandleBlown(false);
+    setWishMade(false);
     setCakeCut(false);
     setIsGiftOpening(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -453,7 +464,7 @@ export default function SurpriseView({
             <div className={`gift-box-art gift-box-${template}`}>
               <div className="gift-box-cavity" />
               <div className="gift-cake-emerge">
-                <BirthdayCake candlesBlown={false} age={birthdayAge} />
+                <BirthdayCake age={birthdayAge} />
               </div>
               {isRecipientView && isGiftOpening && giftPhotos.length > 0 && (
                 <div className="gift-photo-pop-out" aria-hidden="true">
@@ -499,13 +510,13 @@ export default function SurpriseView({
       )}
 
       {/* ========================================================
-          STEP 2: BLOW THE CANDLE
+          STEP 2: MAKE A WISH
       ======================================================== */}
-      {currentStep === 'candle' && (
+      {currentStep === 'wish' && (
         <div className="interactive-stage-container">
-          <div className="candle-stage">
+          <div className="wish-stage">
             <span className="badge badge-gold" style={{ marginBottom: '8px' }}>
-              Step 2 of 3 · Make a Wish 🕯️
+              Step 2 of 3 · Make a Wish ✨
             </span>
 
             <h2 className="bw-hero-h" style={{ fontSize: 'clamp(2rem, 6vw, 3.2rem)' }}>
@@ -519,20 +530,20 @@ export default function SurpriseView({
               color: '#ffe4b5',
               maxWidth: '460px',
             }}>
-              Close your eyes, think of your biggest dream, then tap the cake to blow out your age numeral candle{birthdayCandleCount === 1 ? '' : 's'}!
+              Close your eyes, make a wish, then tap the cake when you’re ready to cut it!
             </p>
 
             <div
-              onClick={handleBlowCandle}
+              onClick={handleMakeWish}
               role="button"
               tabIndex={0}
-              aria-label={candleBlown
-                ? `All ${birthdayCandleCount} age numeral candle${birthdayCandleCount === 1 ? '' : 's'} have been blown out`
-                : `Tap to blow out the ${birthdayCandleCount} age numeral candle${birthdayCandleCount === 1 ? '' : 's'} for age ${birthdayAge}`}
+              aria-label={wishMade
+                ? 'Your birthday wish has been made'
+                : 'Tap the cake to make your birthday wish'}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' || event.key === ' ') {
                   event.preventDefault();
-                  handleBlowCandle();
+                  handleMakeWish();
                 }
               }}
               style={{
@@ -549,11 +560,11 @@ export default function SurpriseView({
               onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.04)'}
               onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
             >
-              <BirthdayCake candlesBlown={candleBlown} age={birthdayAge} cakeCut={cakeCut} />
+              <BirthdayCake age={birthdayAge} candlesBlown={wishMade} cakeCut={cakeCut} />
 
               <div style={{
                 marginTop: '14px',
-                color: candleBlown ? '#34d399' : 'var(--gold)',
+                color: wishMade ? '#34d399' : 'var(--gold)',
                 fontSize: '14px',
                 fontWeight: 700,
                 display: 'flex',
@@ -561,10 +572,10 @@ export default function SurpriseView({
                 justifyContent: 'center',
                 gap: '8px',
               }}>
-                {!candleBlown ? (
-                  <>🌬️ Tap to blow out the age numeral candle{birthdayCandleCount === 1 ? '' : 's'}</>
+                {!wishMade ? (
+                  <>✨ Tap the cake after making your wish</>
                 ) : (
-                  <>✨ All age numeral candles are out! Your wish is made 🎉</>
+                  <>✨ Your wish is made! Let’s cut the cake 🎉</>
                 )}
               </div>
             </div>
@@ -597,7 +608,7 @@ export default function SurpriseView({
             </p>
 
             <div
-              className={`cake-slice-interactive ${cakeCut ? 'cake-cut-anim' : ''}`}
+              className="cake-slice-interactive"
               onClick={handleCutCake}
               role="button"
               tabIndex={0}
@@ -621,7 +632,7 @@ export default function SurpriseView({
                 🔪
               </div>
 
-              <BirthdayCake candlesBlown={candleBlown} age={birthdayAge} cakeCut={cakeCut} />
+              <BirthdayCake age={birthdayAge} candlesBlown={wishMade} cakeCut={cakeCut} />
 
               <div style={{
                 marginTop: '16px',

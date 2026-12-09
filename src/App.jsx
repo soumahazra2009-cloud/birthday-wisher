@@ -107,6 +107,7 @@ export default function App() {
   // Project & Surprise State
   const [createdProject, setCreatedProject] = useState(null);
   const [activeSurpriseProject, setActiveSurpriseProject] = useState(null);
+  const [previewGiftLandingProject, setPreviewGiftLandingProject] = useState(null);
   const [showShareModal, setShowShareModal] = useState(false);
   const [backendStatus, setBackendStatus] = useState(null);
   const [isPreparingShare, setIsPreparingShare] = useState(false);
@@ -348,6 +349,15 @@ export default function App() {
     }
   };
 
+  const handleOpenRecipientPreview = () => {
+    const project = activeSurpriseProject || createdProject;
+    if (!project) return;
+
+    setShowShareModal(false);
+    setActiveSurpriseProject(null);
+    setPreviewGiftLandingProject(project);
+  };
+
   const resetAll = () => {
     setFormData({
       personName: '',
@@ -369,6 +379,7 @@ export default function App() {
     setMaxUnlockedStep(1);
     setCreatedProject(null);
     setActiveSurpriseProject(null);
+    setPreviewGiftLandingProject(null);
     setShowShareModal(false);
     setCurrentView('create');
 
@@ -401,6 +412,24 @@ export default function App() {
         isLoading={isLoadingSurprise}
         error={surpriseError}
         onContinue={handleContinueToSurprise}
+      />
+    );
+  }
+
+  if (previewGiftLandingProject) {
+    return (
+      <GiftLandingView
+        surpriseId={previewGiftLandingProject.id}
+        senderName={previewGiftLandingProject.senderName}
+        project={previewGiftLandingProject}
+        isLoadingPhotos={false}
+        photoError=""
+        isLoading={false}
+        error=""
+        onContinue={() => {
+          setActiveSurpriseProject(previewGiftLandingProject);
+          setPreviewGiftLandingProject(null);
+        }}
       />
     );
   }
@@ -471,7 +500,7 @@ export default function App() {
             project={activeSurpriseProject}
             shareUrl={shareUrl}
             onClose={() => setShowShareModal(false)}
-            onOpenSurpriseView={() => setShowShareModal(false)}
+            onOpenSurpriseView={handleOpenRecipientPreview}
           />
         )}
       </>
@@ -493,7 +522,7 @@ export default function App() {
                 '--x': `${(i * 37) % 100}%`,
                 '--y': `${(i * 61) % 92}%`,
                 '--delay': `${(i % 7) * 0.45}s`,
-                '--size': `${2 + (i % 3)}px`,
+                '--size': `${2 + (i % 2)}px`,
               }}
             />
           ))}
@@ -606,10 +635,7 @@ export default function App() {
           project={activeSurpriseProject || createdProject}
           shareUrl={shareUrl}
           onClose={() => setShowShareModal(false)}
-          onOpenSurpriseView={() => {
-            setShowShareModal(false);
-            setActiveSurpriseProject(createdProject || activeSurpriseProject);
-          }}
+          onOpenSurpriseView={handleOpenRecipientPreview}
         />
       )}
       </div>
