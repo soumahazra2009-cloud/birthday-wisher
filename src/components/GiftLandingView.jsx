@@ -81,18 +81,26 @@ export default function GiftLandingView({
         }}
       >
         <div className="badge badge-gold" style={{ margin: '0 auto 16px', width: 'fit-content' }}>
-          <Sparkles size={13} /> A little surprise for you
-        </div>
-        <h1 className="gradient-text-magic" style={{ fontSize: 'clamp(28px, 7vw, 40px)', marginBottom: '10px' }}>
+          <Sparkles size={13} />
           {isRevealed
-            ? 'Your memories are in motion ✨'
-            : `${senderName || 'Someone'} sent you a little magic!`}
+            ? photos.length > 0 ? 'Memories to treasure' : 'A surprise, just for you'
+            : 'A little birthday gift'}
+        </div>
+        <h1 className="gradient-text-magic gift-landing-title">
+          {isRevealed
+            ? photos.length > 0 ? 'Your memories, wrapped in love ✨' : 'Your birthday surprise is ready ✨'
+            : senderName ? `A birthday wish from ${senderName} ✨` : 'A little birthday wish, just for you ✨'}
         </h1>
-        <p style={{ color: 'var(--text-muted)', marginBottom: '28px' }}>
+        <p className="gift-landing-copy">
           {error || (isRevealed
-            ? 'Watch your favorite moments spin by, then continue when you’re ready for the full reveal.'
-            : 'Open your gift to see a few memories and discover a birthday surprise made just for you.')}
+            ? photos.length > 0
+              ? 'Take a little trip through these favorite moments—your birthday surprise is waiting just ahead.'
+              : 'Your birthday surprise is ready whenever you are. Continue when you’re ready to reveal it.'
+            : 'A thoughtful gift and a whole lot of birthday love are waiting inside.')}
         </p>
+        {!isRevealed && (
+          <p className="gift-landing-love-note">Handpicked with love, just for you</p>
+        )}
 
         {isRevealed && (
           <button
@@ -115,7 +123,7 @@ export default function GiftLandingView({
             }}
           >
             <ExternalLink size={17} />
-            {isLoading ? 'Opening Your Surprise…' : error ? 'Try Again' : 'Continue to reveal it'}
+            {isLoading ? 'Opening your surprise…' : error ? 'Try again' : 'Reveal the birthday surprise'}
           </button>
         )}
 
@@ -184,8 +192,8 @@ export default function GiftLandingView({
                 <span className="gift-bow-knot" />
               </div>
             </div>
-            <span style={{ display: 'block', color: 'var(--gold-light)', fontWeight: 700, marginTop: '8px' }}>
-              {isOpening ? 'Unwrapping your gift…' : 'Tap to unwrap'}
+            <span className="gift-landing-open-label" style={{ display: 'block', color: 'var(--gold-light)', fontWeight: 700, marginTop: '8px' }}>
+              {isOpening ? 'Unwrapping your gift…' : 'Open your gift'}
             </span>
           </button>
         )}

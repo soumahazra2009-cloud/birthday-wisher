@@ -1713,6 +1713,39 @@ body {
   -webkit-backdrop-filter: none;
 }
 
+.gift-landing-title {
+  max-width: 22ch;
+  margin: 0 auto 12px;
+  font-family: var(--f-display);
+  font-size: clamp(2rem, 5.5vw, 3.4rem);
+  font-weight: 700;
+  line-height: 1.08;
+  text-wrap: balance;
+}
+
+.gift-landing-copy {
+  max-width: 48rem;
+  margin: 0 auto 20px;
+  color: var(--text-muted);
+  font-family: var(--f-tap);
+  font-size: clamp(1.2rem, 2.4vw, 1.5rem);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.gift-landing-love-note {
+  margin: -2px 0 18px;
+  color: #ffe4b5;
+  font-family: var(--f-cursive);
+  font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+.gift-landing-open-label {
+  font-family: var(--f-tap);
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+}
+
 @keyframes giftLandingStarTwinkle {
   0%, 100% { opacity: 0.25; }
   50% { opacity: 0.7; }
