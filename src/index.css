@@ -1750,6 +1750,8 @@ body {
   z-index: -3;
   pointer-events: none;
   background:
+    radial-gradient(ellipse 25% 72% at 0% 48%, rgba(96, 165, 250, 0.055), transparent 100%),
+    radial-gradient(ellipse 25% 72% at 100% 52%, rgba(244, 114, 182, 0.05), transparent 100%),
     radial-gradient(ellipse 52% 14% at 52% 49%, rgba(45, 212, 191, 0.045), transparent 100%);
   animation: homeAuroraDrift 28s ease-in-out infinite alternate;
 }
