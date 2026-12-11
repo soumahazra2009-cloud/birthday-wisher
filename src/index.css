@@ -1713,6 +1713,172 @@ body {
   -webkit-backdrop-filter: none;
 }
 
+.app-shell.home-view {
+  background:
+    linear-gradient(180deg, #020817 0%, #030a18 54%, #020713 100%);
+}
+
+.app-shell.home-view::before {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background-image:
+    radial-gradient(1px 1px at 13px 21px, rgba(220, 244, 255, 0.8) 50%, transparent 100%),
+    radial-gradient(1px 1px at 68px 103px, rgba(191, 226, 255, 0.65) 50%, transparent 100%),
+    radial-gradient(1px 1px at 119px 42px, rgba(220, 244, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 177px 151px, rgba(206, 237, 255, 0.75) 50%, transparent 100%),
+    radial-gradient(1px 1px at 213px 78px, rgba(191, 226, 255, 0.55) 50%, transparent 100%),
+    radial-gradient(1px 1px at 36px 188px, rgba(220, 244, 255, 0.6) 50%, transparent 100%),
+    radial-gradient(1px 1px at 92px 227px, rgba(206, 237, 255, 0.7) 50%, transparent 100%),
+    radial-gradient(1px 1px at 155px 14px, rgba(220, 244, 255, 0.55) 50%, transparent 100%),
+    radial-gradient(1px 1px at 241px 213px, rgba(191, 226, 255, 0.65) 50%, transparent 100%),
+    radial-gradient(1px 1px at 281px 116px, rgba(220, 244, 255, 0.75) 50%, transparent 100%),
+    radial-gradient(1px 1px at 43px 67px, rgba(220, 244, 255, 0.5) 50%, transparent 100%),
+    radial-gradient(1px 1px at 198px 243px, rgba(206, 237, 255, 0.65) 50%, transparent 100%);
+  background-size:
+    307px 263px, 337px 281px, 283px 317px, 359px 293px,
+    317px 347px, 293px 307px, 347px 269px, 271px 359px,
+    379px 311px, 313px 373px, 353px 283px, 389px 337px;
+}
+
+.app-shell.home-view::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 52% 14% at 52% 49%, rgba(45, 212, 191, 0.045), transparent 100%);
+  animation: homeAuroraDrift 28s ease-in-out infinite alternate;
+}
+
+.app-shell.home-view .ambient-orb {
+  display: none;
+}
+
+.app-shell.home-view .floating-sparkle {
+  opacity: 0.2;
+  animation: homeStarTwinkle 4.5s ease-in-out var(--delay) infinite;
+}
+
+.home-aurora-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.home-aurora-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.82;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 100%);
+}
+
+.home-aurora-flow-one {
+  opacity: 0.34;
+}
+
+.home-aurora-flow-two {
+  opacity: 0.26;
+}
+
+.home-aurora-flow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: homeAuroraWave 18s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 24px rgba(45, 212, 191, 0.18));
+}
+
+.home-aurora-flow-two {
+  animation-duration: 25s;
+  animation-delay: -8s;
+  animation-direction: alternate-reverse;
+  filter: drop-shadow(0 0 24px rgba(34, 211, 238, 0.16));
+}
+
+.home-constellations {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.home-constellation {
+  position: absolute;
+  width: 88px;
+  height: 66px;
+  transform: translate(-50%, -50%);
+}
+
+.home-constellation-star {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(224, 245, 255, 0.9);
+  opacity: 0.35;
+  animation: homeStarTwinkle 5.5s ease-in-out var(--constellation-delay) infinite;
+}
+
+.home-falling-star {
+  position: absolute;
+  top: var(--falling-star-top);
+  right: var(--falling-star-right);
+  width: 82px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, rgba(220, 246, 255, 0.9));
+  opacity: 0;
+  transform: translate3d(0, 0, 0) rotate(135deg) scaleX(0.15);
+  transform-origin: right center;
+  animation: homeFallingStar 15s linear var(--falling-star-delay) infinite;
+}
+
+.home-falling-star-one {
+  --falling-star-top: 12%;
+  --falling-star-right: 13%;
+  --falling-star-delay: 0s;
+}
+
+.home-falling-star-two {
+  --falling-star-top: 21%;
+  --falling-star-right: 24%;
+  --falling-star-delay: 5s;
+}
+
+.home-falling-star-three {
+  --falling-star-top: 8%;
+  --falling-star-right: 7%;
+  --falling-star-delay: 10s;
+}
+
+@keyframes homeStarTwinkle {
+  0%, 100% { opacity: 0.18; }
+  50% { opacity: 0.68; }
+}
+
+@keyframes homeAuroraDrift {
+  from { transform: translate3d(-1.5%, 1%, 0) scale(1.02); }
+  to { transform: translate3d(1.5%, -1%, 0) scale(1.08); }
+}
+
+@keyframes homeAuroraWave {
+  from { transform: translate3d(-5%, -2%, 0) rotate(-2.5deg) scaleY(0.88); }
+  to { transform: translate3d(5%, 3%, 0) rotate(2.5deg) scaleY(1.14); }
+}
+
+@keyframes homeFallingStar {
+  0%, 1% { opacity: 0; transform: translate3d(0, 0, 0) rotate(135deg) scaleX(0.15); }
+  2% { opacity: 0.9; }
+  18% { opacity: 0.7; transform: translate3d(-225px, 175px, 0) rotate(135deg) scaleX(1); }
+  20%, 100% { opacity: 0; transform: translate3d(-270px, 210px, 0) rotate(135deg) scaleX(0.2); }
+}
+
 .gift-landing-title {
   max-width: 22ch;
   margin: 0 auto 12px;
@@ -1894,7 +2060,10 @@ body {
   .floating-sparkle { animation: none; }
 
   .theme-effect-particle,
-  .app-shell.gift-landing-view::after { animation: none; }
+  .app-shell.gift-landing-view::after,
+  .app-shell.home-view::after,
+  .home-aurora-flow,
+  .home-falling-star { animation: none; }
 
   .app-shell.gift-landing-view .gift-landing-star {
     animation: none;

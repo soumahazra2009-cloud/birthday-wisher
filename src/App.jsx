@@ -41,6 +41,22 @@ const SAMPLE_DEMO_PHOTOS = [
   }
 ];
 
+const getSeededRandom = (seed) => {
+  const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return value - Math.floor(value);
+};
+
+const HOME_CONSTELLATIONS = Array.from({ length: 8 }, (_, constellationIndex) => ({
+  left: `${getSeededRandom(constellationIndex * 2 + 1) * 96}%`,
+  top: `${getSeededRandom(constellationIndex * 2 + 2) * 86 + 6}%`,
+  stars: Array.from({ length: 7 }, (_, starIndex) => ({
+    left: `${getSeededRandom((constellationIndex + 1) * 31 + starIndex * 17) * 84}px`,
+    top: `${getSeededRandom((constellationIndex + 1) * 43 + starIndex * 23) * 62}px`,
+    size: starIndex === 0 ? 2 : 1,
+    delay: `${getSeededRandom((constellationIndex + 1) * 59 + starIndex * 29) * 5}s`,
+  })),
+}));
+
 const getBirthYearForAgeOnDate = (age, birthMonth, birthDay) => {
   const month = new Date(`${birthMonth} 1, 2000`).getMonth();
   const today = new Date();
@@ -505,26 +521,92 @@ export default function App() {
   }
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${currentView === 'home' ? ' home-view' : ''}`}>
       <div className="ambient-background" aria-hidden="true">
         <div className="ambient-orb ambient-orb-one" />
         <div className="ambient-orb ambient-orb-two" />
         <div className="ambient-orb ambient-orb-three" />
         <div className="sparkle-field">
-          {Array.from({ length: 28 }, (_, i) => (
+          {Array.from({ length: currentView === 'home' ? 220 : 28 }, (_, i) => (
             <span
               key={i}
               className="floating-sparkle"
               style={{
-                '--x': `${(i * 37) % 100}%`,
-                '--y': `${(i * 61) % 92}%`,
+                '--x': `${(i * 37 + 13) % 100}%`,
+                '--y': `${(i * 61 + 17) % 96}%`,
                 '--delay': `${(i % 7) * 0.45}s`,
-                '--size': `${2 + (i % 2)}px`,
+                '--size': `${1 + (i % 21 === 0 ? 2 : i % 5 === 0 ? 1 : 0)}px`,
               }}
             />
           ))}
         </div>
       </div>
+      {currentView === 'home' && (
+        <div className="home-aurora-field" aria-hidden="true">
+          <svg className="home-aurora-svg" viewBox="0 0 1440 900" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="homeAuroraGradientOne" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#10b981" stopOpacity="0" />
+                <stop offset="0.28" stopColor="#10b981" stopOpacity="0.08" />
+                <stop offset="0.52" stopColor="#2dd4bf" stopOpacity="0.34" />
+                <stop offset="0.69" stopColor="#38bdf8" stopOpacity="0.14" />
+                <stop offset="1" stopColor="#10b981" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="homeAuroraGradientTwo" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stopColor="#34d399" stopOpacity="0" />
+                <stop offset="0.36" stopColor="#34d399" stopOpacity="0.11" />
+                <stop offset="0.58" stopColor="#22d3ee" stopOpacity="0.26" />
+                <stop offset="0.78" stopColor="#2dd4bf" stopOpacity="0.1" />
+                <stop offset="1" stopColor="#34d399" stopOpacity="0" />
+              </linearGradient>
+              <filter id="homeAuroraBlur" x="-25%" y="-40%" width="150%" height="180%">
+                <feGaussianBlur stdDeviation="42" />
+              </filter>
+              <filter id="homeAuroraSoftBlur" x="-25%" y="-40%" width="150%" height="180%">
+                <feGaussianBlur stdDeviation="28" />
+              </filter>
+            </defs>
+            <g className="home-aurora-flow home-aurora-flow-one" filter="url(#homeAuroraBlur)">
+              <path
+                d="M-70 105 C70 10 180 240 335 145 S560 35 710 155 S925 285 1080 125 S1320 55 1510 0 L1510 410 C1340 475 1280 305 1110 430 S900 500 735 390 S515 545 345 440 S130 590 -70 500 Z"
+                fill="url(#homeAuroraGradientOne)"
+              />
+            </g>
+            <g className="home-aurora-flow home-aurora-flow-two" filter="url(#homeAuroraSoftBlur)">
+              <path
+                d="M-60 265 C105 125 230 375 395 270 S620 185 770 278 S985 385 1150 245 S1380 190 1500 125 L1500 380 C1340 455 1270 330 1115 465 S895 555 735 445 S505 625 345 510 S135 680 -60 595 Z"
+                fill="url(#homeAuroraGradientTwo)"
+              />
+            </g>
+          </svg>
+          <div className="home-constellations">
+            {HOME_CONSTELLATIONS.map((constellation, constellationIndex) => (
+              <span
+                className="home-constellation"
+                key={constellationIndex}
+                style={{ left: constellation.left, top: constellation.top }}
+              >
+                {constellation.stars.map((star, starIndex) => (
+                  <span
+                    className="home-constellation-star"
+                    key={starIndex}
+                    style={{
+                      left: star.left,
+                      top: star.top,
+                      width: `${star.size}px`,
+                      height: `${star.size}px`,
+                      '--constellation-delay': star.delay,
+                    }}
+                  />
+                ))}
+              </span>
+            ))}
+          </div>
+          <span className="home-falling-star home-falling-star-one" />
+          <span className="home-falling-star home-falling-star-two" />
+          <span className="home-falling-star home-falling-star-three" />
+        </div>
+      )}
 
       <div className="page-content" style={{ maxWidth: currentView === 'home' ? '1060px' : '860px' }}>
       <Header
