@@ -923,6 +923,7 @@ body {
   width: clamp(270px, 70vw, 390px);
   max-width: 100%;
   margin: 0 auto;
+  container-type: inline-size;
 }
 
 .birthday-cake {
@@ -1275,6 +1276,52 @@ body {
   filter: blur(2px);
   transform: translateX(-50%);
   animation: cakeSmokeRise 1.8s ease-out infinite;
+}
+
+@supports (font-size: 1cqw) {
+  .cake-candles {
+    top: 6.15cqw;
+    gap: 0.51cqw;
+  }
+
+  .cake-candle {
+    width: 12.31cqw;
+    height: 22.56cqw;
+    flex-basis: 12.31cqw;
+  }
+
+  .cake-candle-wick {
+    top: 1.03cqw;
+    width: 0.51cqw;
+    height: 2.05cqw;
+  }
+
+  .cake-candle-digit {
+    font-size: 14.36cqw;
+    -webkit-text-stroke-width: 0.15cqw;
+    text-shadow:
+      0.26cqw 0.26cqw 0 #f9e6a0,
+      0.51cqw 0.51cqw 0 #c29336,
+      0.77cqw 0.77cqw 0 #95691d,
+      1.03cqw 1.28cqw 0 #64430f;
+  }
+
+  .cake-flame {
+    top: -3.08cqw;
+    width: 3.08cqw;
+    height: 4.62cqw;
+  }
+
+  .cake-smoke {
+    top: -6.15cqw;
+    width: 2.05cqw;
+    height: 6.41cqw;
+  }
+
+  @keyframes cakeSmokeRise {
+    0% { opacity: 0.8; transform: translateX(-50%) translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-5.13cqw) scale(2); }
+  }
 }
 
 @keyframes cakeSmokeRise {
