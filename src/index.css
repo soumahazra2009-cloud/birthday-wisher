@@ -1200,50 +1200,68 @@ body {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  gap: clamp(0px, 0.5vw, 4px);
+  gap: clamp(0px, 0.3vw, 2px);
 }
 
 .cake-candle {
   position: relative;
   width: clamp(34px, 9vw, 48px);
-  height: 55px;
-  flex: 0 1 48px;
+  height: 88px;
+  flex: 0 0 clamp(34px, 9vw, 48px);
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  background: transparent;
-  filter: drop-shadow(0 1px rgba(255, 244, 215, 0.72));
+}
+
+.cake-candle-wick {
+  position: absolute;
+  z-index: 3;
+  top: 4px;
+  left: 50%;
+  width: 2px;
+  height: 8px;
+  transform: translateX(-50%);
+  border-radius: 1px;
+  background: linear-gradient(90deg, #d8d5cf, #fff 50%, #e8e5df);
 }
 
 .cake-candle-digit {
-  color: #fff3d0;
-  font-family: var(--f-display);
+  position: relative;
+  z-index: 2;
+  color: #d3a542;
+  font-family: Arial, Helvetica, sans-serif;
   font-size: clamp(42px, 11vw, 56px);
   font-weight: 900;
   line-height: 1;
-  -webkit-text-stroke: 1px #b57d49;
+  -webkit-text-stroke: 0.6px #c49a3e;
+  background: linear-gradient(100deg, #765018 0%, #d7ad4f 17%, #fff1ad 34%, #ad7b24 51%, #ffe79a 68%, #b17e25 84%, #f5dc8e 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
   text-shadow:
-    1px 1px 0 #f7d99d,
-    2px 2px 0 #d9ae70,
-    3px 3px 0 #a16d43,
-    4px 5px 0 #70462f,
-    5px 7px 7px rgba(26, 9, 6, 0.52);
-  filter: drop-shadow(0 0 7px rgba(255, 225, 148, 0.24));
+    1px 1px 0 #f9e6a0,
+    2px 2px 0 #c29336,
+    3px 3px 0 #95691d,
+    4px 5px 0 #64430f;
 }
 
 .cake-flame {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   left: 50%;
-  top: -20px;
-  width: 14px;
-  height: 23px;
+  top: -12px;
+  width: 12px;
+  height: 18px;
   border-radius: 55% 45% 45% 45%;
   background: radial-gradient(ellipse at 50% 70%, #fffde0 0 14%, #ffd44f 38%, #ff792b 72%, rgba(255, 99, 22, 0.15) 100%);
-  box-shadow: 0 0 12px #ffd44f, 0 0 26px rgba(255, 122, 34, 0.7);
   transform: translateX(-50%);
   transform-origin: 50% 90%;
-  animation: candleFlicker 0.18s ease-in-out infinite alternate;
+  animation: cakeCandleFlicker 0.18s ease-in-out infinite alternate;
+}
+
+@keyframes cakeCandleFlicker {
+  0% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+  100% { transform: translateX(-50%) scale(1.1) rotate(2deg); }
 }
 
 .cake-smoke {
@@ -1842,20 +1860,20 @@ body {
 }
 
 .home-falling-star-one {
-  --falling-star-top: 12%;
-  --falling-star-right: 13%;
+  --falling-star-top: 8%;
+  --falling-star-right: 8%;
   --falling-star-delay: 0s;
 }
 
 .home-falling-star-two {
-  --falling-star-top: 21%;
-  --falling-star-right: 24%;
+  --falling-star-top: 22%;
+  --falling-star-right: 36%;
   --falling-star-delay: 5s;
 }
 
 .home-falling-star-three {
-  --falling-star-top: 8%;
-  --falling-star-right: 7%;
+  --falling-star-top: 37%;
+  --falling-star-right: 65%;
   --falling-star-delay: 10s;
 }
 

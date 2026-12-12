@@ -56,11 +56,11 @@ function BirthdayCake({ age, candlesBlown = false, cakeCut = false }) {
       setFrame(cutFrames[frameIndex]);
       frameIndex += 1;
       if (frameIndex < cutFrames.length) {
-        timer = window.setTimeout(advanceFrame, 100);
+        timer = window.setTimeout(advanceFrame, 50);
       }
     };
 
-    timer = window.setTimeout(advanceFrame, 100);
+    advanceFrame();
     return () => window.clearTimeout(timer);
   }, [cakeCut]);
 
@@ -78,6 +78,7 @@ function BirthdayCake({ age, candlesBlown = false, cakeCut = false }) {
       <div className="cake-candles" aria-hidden="true">
         {String(age).split('').map((digit, index) => (
           <div className={`cake-candle ${candlesBlown ? 'is-blown' : ''}`} key={`${digit}-${index}`}>
+            <span className="cake-candle-wick" />
             {!candlesBlown && <span className="cake-flame" />}
             {candlesBlown && <span className="cake-smoke" />}
             <span className="cake-candle-digit">{digit}</span>
